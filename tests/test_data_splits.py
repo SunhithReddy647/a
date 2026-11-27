@@ -46,6 +46,8 @@ class TestDataSplits(unittest.TestCase):
 
     def test_nwpu_resisc45_counts(self):
         manifest_dir = PROJECT_ROOT / "datasets" / "manifests" / "nwpu_resisc45"
+        if not (manifest_dir / "dataset_summary.json").exists():
+            self.skipTest("NWPU-RESISC45 dataset not downloaded")
         with open(manifest_dir / "dataset_summary.json", "r", encoding="utf-8") as f:
             summary = json.load(f)
 

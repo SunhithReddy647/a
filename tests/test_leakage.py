@@ -45,6 +45,9 @@ class TestLeakage(unittest.TestCase):
         self._verify_no_leakage("uc_merced")
 
     def test_nwpu_resisc45_zero_leakage(self):
+        manifest_dir = PROJECT_ROOT / "datasets" / "manifests" / "nwpu_resisc45"
+        if not (manifest_dir / "train_manifest.csv").exists():
+            self.skipTest("NWPU-RESISC45 dataset not downloaded")
         self._verify_no_leakage("nwpu_resisc45")
 
 
