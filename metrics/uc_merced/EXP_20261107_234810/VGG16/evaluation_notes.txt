@@ -1,0 +1,30 @@
+AEROVISION AI — MODEL EVALUATION
+Experiment: EXP_20261107_234810
+Dataset: uc_merced
+Architecture: VGG16
+Evaluation split: TEST
+Status: COMPLETED
+
+ACCURACY
+Accuracy: 97.78%
+
+PRECISION / RECALL / F1
+Macro Precision: 97.99%
+Macro Recall: 97.78%
+Macro F1-score: 97.77%
+
+Weighted Precision: 97.99%
+Weighted Recall: 97.78%
+Weighted F1-score: 97.77%
+
+INFERENCE
+Mean Latency: 98.6 ms/image
+p95 Latency: 99.44 ms/image
+Throughput: 10.14 images/second
+
+MODEL
+Model File: models/uc_merced/EXP_20261107_234810/VGG16/best_model.pth
+Model Size: 512.5 MB
+
+NOTE
+All values populated from the verified test evaluation run.

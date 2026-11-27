@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Research Methodology — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-14 sm:py-20 max-w-7xl mx-auto space-y-16">
+
+    <!-- ═══ PAGE HEADER ══════════════════════════════════════════════════════ -->
+    <div class="max-w-3xl">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 mb-3">
+            Research Whitepaper &amp; Methodology
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 leading-tight mb-4">
+            UAV Aerial Image Classification<br>via Transfer Learning
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-500 leading-relaxed">
+            A comparative evaluation of ResNet50, VGG16, and EfficientNet-B0 on remote-sensing benchmarks, examining accuracy, Grad-CAM explainability, and edge deployment feasibility for Unmanned Aerial Vehicles.
+        </p>
+    </div>
+
+    <!-- ═══ ABSTRACT ═════════════════════════════════════════════════════════ -->
+    <div class="border-l-4 border-emerald-500 pl-6 sm:pl-8 py-2 space-y-3 max-w-4xl">
+        <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-700 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Abstract
+        </span>
+        <p class="text-sm sm:text-base text-zinc-900 leading-relaxed">
+            <strong>Unmanned Aerial Vehicles (UAVs)</strong> are widely used to capture aerial imagery for precision agriculture, disaster management, urban planning, and infrastructure inspection — but manually analysing this imagery is slow, inconsistent, and hard to scale. This project presents a deep learning–based system for automatically classifying UAV-captured images into meaningful categories to support <strong>faster, more reliable decision-making</strong>.
+        </p>
+        <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+            Images are resized, normalised, and augmented (rotation, flipping, brightness/contrast adjustment) to handle severe variations in <strong>altitude, lighting, and camera attitude</strong>. CNNs enhanced through transfer learning — <strong>ResNet50, VGG16, EfficientNet-B0</strong> — are evaluated on <strong>UC Merced Land Use, AID, and NWPU-RESISC45</strong> benchmarks, with dropout regularisation (0.4) and ReduceLROnPlateau scheduling to prevent overfitting.
+        </p>
+    </div>
+
+    <!-- ═══ SECTION 01: PREPROCESSING ════════════════════════════════════════ -->
+    <section class="space-y-6">
+        <div class="flex items-baseline gap-5 border-b border-zinc-100 pb-4">
+            <span class="text-[11px] font-mono font-bold text-zinc-300 uppercase tracking-widest shrink-0">01</span>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-zinc-950">Flight Invariance &amp; Preprocessing Pipeline</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">How AeroVision counters atmospheric, altitude, and attitude perturbations.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 space-y-3">
+                <div class="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center">
+                    <i data-lucide="move-vertical" class="w-4 h-4 text-zinc-600"></i>
+                </div>
+                <div>
+                    <span class="font-mono text-xs font-bold text-zinc-900 block mb-1.5">ALTITUDE &amp; SCALE</span>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Drones operate across fluctuating AGL heights (20–150 m), altering Ground Sampling Distance. Standardising inputs to 224×224 px with bicubic interpolation ensures scale invariance.</p>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 space-y-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+                    <i data-lucide="sun" class="w-4 h-4 text-amber-600"></i>
+                </div>
+                <div>
+                    <span class="font-mono text-xs font-bold text-zinc-900 block mb-1.5">DIURNAL ILLUMINATION</span>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Solar angles, shadows, and cloud glare distort reflectances. Colour jitter (brightness ±0.2, contrast ±0.2, saturation ±0.2) forces filters to learn morphological structure over lighting bias.</p>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 space-y-3">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
+                    <i data-lucide="rotate-cw" class="w-4 h-4 text-blue-600"></i>
+                </div>
+                <div>
+                    <span class="font-mono text-xs font-bold text-zinc-900 block mb-1.5">ROTATION &amp; ATTITUDE</span>
+                    <p class="text-xs text-zinc-500 leading-relaxed">UAV cameras face arbitrary headings (yaw) and gust-induced tilt (roll/pitch). Random rotations (±30°) and horizontal/vertical flips guarantee omni-directional rotation invariance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SECTION 02: ARCHITECTURES ════════════════════════════════════════ -->
+    <section class="space-y-6">
+        <div class="flex items-baseline gap-5 border-b border-zinc-100 pb-4">
+            <span class="text-[11px] font-mono font-bold text-zinc-300 uppercase tracking-widest shrink-0">02</span>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-zinc-950">Comparative CNN Architectures</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Three distinct convolutional philosophies evaluated under identical data partitions.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- ResNet50 -->
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-sm font-bold text-zinc-950">ResNet50</span>
+                    <span class="text-[10px] font-mono text-zinc-400">90.2 MB</span>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed">Identity shortcut connections solve vanishing gradients at 50-layer depth. Excels at fine textural details — crop rows, runways, water boundaries.</p>
+                <div class="border-t border-zinc-100 pt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Parameters</span>
+                        <span class="font-bold text-zinc-900">25.6M</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Latency</span>
+                        <span class="font-bold text-zinc-900">6.98 ms</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Throughput</span>
+                        <span class="font-bold text-emerald-700">143.3 FPS</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Test Accuracy</span>
+                        <span class="font-bold text-zinc-950">98.41%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VGG16 -->
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-sm font-bold text-zinc-950">VGG16</span>
+                    <span class="text-[10px] font-mono text-zinc-400">512.5 MB</span>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed">Stacked small 3×3 receptive filters across 13 convolutional layers. Strong baseline, but massive memory footprint limits edge suitability.</p>
+                <div class="border-t border-zinc-100 pt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Parameters</span>
+                        <span class="font-bold text-zinc-900">138.4M</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Latency</span>
+                        <span class="font-bold text-zinc-900">98.60 ms</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Throughput</span>
+                        <span class="font-bold text-zinc-900">10.1 FPS</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Test Accuracy</span>
+                        <span class="font-bold text-zinc-950">97.78%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EfficientNet-B0 -->
+            <div class="p-6 rounded-2xl bg-white border-2 border-emerald-200 flex flex-col gap-4 relative">
+                <div class="absolute -top-3 right-4 px-2.5 py-0.5 bg-emerald-700 text-white text-[10px] font-mono font-bold rounded-full uppercase">Edge Optimal</div>
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-sm font-bold text-emerald-800">EfficientNet-B0</span>
+                    <span class="text-[10px] font-mono text-emerald-700 font-bold">15.7 MB</span>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed">Compound depth/width/resolution scaling via MBConv + squeeze-and-excitation. Matches ResNet50 accuracy with 82% less memory — ideal for drone payloads.</p>
+                <div class="border-t border-emerald-100 pt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Parameters</span>
+                        <span class="font-bold text-zinc-900">5.3M</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Latency</span>
+                        <span class="font-bold text-zinc-900">9.12 ms</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Throughput</span>
+                        <span class="font-bold text-emerald-700">109.7 FPS</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="text-zinc-400">Test Accuracy</span>
+                        <span class="font-bold text-emerald-800">98.41%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SECTION 03: DATASETS ══════════════════════════════════════════════ -->
+    <section class="space-y-6">
+        <div class="flex items-baseline gap-5 border-b border-zinc-100 pb-4">
+            <span class="text-[11px] font-mono font-bold text-zinc-300 uppercase tracking-widest shrink-0">03</span>
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-zinc-950">Benchmark Datasets &amp; Partition Isolation</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Zero-leakage protocol eliminating optimistic evaluation bias.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200">
+                <span class="text-xs font-mono font-bold text-zinc-900 block mb-2">UC Merced Land Use</span>
+                <p class="text-xs text-zinc-500 leading-relaxed mb-4">21 land-use classes, 2,100 high-resolution aerial images. Stratified 70/15/15 partition.</p>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-emerald-700 font-semibold">0 Leakage · MD5 &amp; dHash Verified</span>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200">
+                <span class="text-xs font-mono font-bold text-zinc-900 block mb-2">NWPU-RESISC45</span>
+                <p class="text-xs text-zinc-500 leading-relaxed mb-4">45 scene categories, 31,500 images at 256×256 px. Standard 20/10/70 split protocol.</p>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-emerald-700 font-semibold">Duplicate Clusters Isolated</span>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200">
+                <span class="text-xs font-mono font-bold text-zinc-900 block mb-2">AID Benchmark</span>
+                <p class="text-xs text-zinc-500 leading-relaxed mb-4">30 scene classes, multi-source aerial imagery across varying altitudes and seasons.</p>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                    <span class="w-2 h-2 rounded-full bg-zinc-400 shrink-0"></span>
+                    <span class="text-zinc-500 font-semibold">Standard Split Manifests</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SECTION 04: RESULTS TABLE ════════════════════════════════════════ -->
+    <section class="space-y-6">
+        <div class="flex items-baseline gap-5 border-b border-zinc-100 pb-4">
+            <span class="text-[11px] font-mono font-bold text-zinc-300 uppercase tracking-widest shrink-0">04</span>
+            <div class="flex-1 flex items-center justify-between gap-4 flex-wrap">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-zinc-950">Verified Performance Results</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">UC Merced · Experiment EXP_20261107_234810 · Held-out test split</p>
+                </div>
+                <a href="/reports" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800 border border-zinc-200 transition-colors font-mono shrink-0">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Download Research PDF
+                </a>
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-200 overflow-hidden bg-white">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                    <thead>
+                        <tr class="bg-zinc-50 border-b border-zinc-200">
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Architecture</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Accuracy</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Precision</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Recall</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Macro F1</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Latency</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">FPS</th>
+                            <th class="p-4 font-bold text-zinc-500 uppercase tracking-widest text-[10px]">Size</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                        <tr class="hover:bg-zinc-50/60">
+                            <td class="p-4 font-bold text-zinc-950">ResNet50</td>
+                            <td class="p-4 font-bold text-zinc-950">98.41%</td>
+                            <td class="p-4">98.50%</td>
+                            <td class="p-4">98.41%</td>
+                            <td class="p-4 font-bold text-zinc-950">98.40%</td>
+                            <td class="p-4 text-emerald-700 font-bold">6.98 ms</td>
+                            <td class="p-4 font-bold text-zinc-950">143.3</td>
+                            <td class="p-4">90.2 MB</td>
+                        </tr>
+                        <tr class="hover:bg-zinc-50/60">
+                            <td class="p-4 font-bold text-zinc-950">VGG16</td>
+                            <td class="p-4 font-bold text-zinc-950">97.78%</td>
+                            <td class="p-4">97.99%</td>
+                            <td class="p-4">97.78%</td>
+                            <td class="p-4 font-bold text-zinc-950">97.77%</td>
+                            <td class="p-4">98.60 ms</td>
+                            <td class="p-4">10.1</td>
+                            <td class="p-4">512.5 MB</td>
+                        </tr>
+                        <tr class="bg-emerald-50/30 hover:bg-emerald-50/50">
+                            <td class="p-4 font-bold text-emerald-800">EfficientNet-B0 ★</td>
+                            <td class="p-4 font-bold text-zinc-950">98.41%</td>
+                            <td class="p-4">98.47%</td>
+                            <td class="p-4">98.41%</td>
+                            <td class="p-4 font-bold text-zinc-950">98.40%</td>
+                            <td class="p-4 text-emerald-700 font-bold">9.12 ms</td>
+                            <td class="p-4 font-bold">109.7</td>
+                            <td class="p-4 font-bold text-emerald-700">15.7 MB</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-4 py-3 border-t border-zinc-100 bg-zinc-50 flex items-center justify-between gap-4 flex-wrap">
+                <span class="text-[10px] font-mono text-zinc-400">★ Recommended edge deployment candidate</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-mono font-bold border border-emerald-200">VERIFIED</span>
+                    <span class="text-[10px] font-mono text-zinc-400">All results from held-out test split only</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

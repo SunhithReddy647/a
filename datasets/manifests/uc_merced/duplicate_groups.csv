@@ -1,0 +1,15 @@
+group_type,identifier,image1,image2,details
+perceptual_dhash,dist_0,Images/airplane/airplane01.tif,Images/airplane/airplane02.tif,Hamming dist 0
+perceptual_dhash,dist_2,Images/beach/beach85.tif,Images/beach/beach86.tif,Hamming dist 2
+perceptual_dhash,dist_2,Images/beach/beach86.tif,Images/beach/beach87.tif,Hamming dist 2
+perceptual_dhash,dist_2,Images/beach/beach86.tif,Images/beach/beach89.tif,Hamming dist 2
+perceptual_dhash,dist_2,Images/beach/beach88.tif,Images/beach/beach90.tif,Hamming dist 2
+perceptual_dhash,dist_1,Images/freeway/freeway44.tif,Images/freeway/freeway45.tif,Hamming dist 1
+perceptual_dhash,dist_1,Images/freeway/freeway44.tif,Images/freeway/freeway47.tif,Hamming dist 1
+perceptual_dhash,dist_2,Images/freeway/freeway44.tif,Images/harbor/harbor59.tif,Hamming dist 2
+perceptual_dhash,dist_0,Images/freeway/freeway44.tif,Images/mobilehomepark/mobilehomepark11.tif,Hamming dist 0
+perceptual_dhash,dist_2,Images/freeway/freeway45.tif,Images/freeway/freeway47.tif,Hamming dist 2
+perceptual_dhash,dist_1,Images/freeway/freeway45.tif,Images/harbor/harbor59.tif,Hamming dist 1
+perceptual_dhash,dist_1,Images/freeway/freeway45.tif,Images/mobilehomepark/mobilehomepark11.tif,Hamming dist 1
+perceptual_dhash,dist_1,Images/freeway/freeway47.tif,Images/mobilehomepark/mobilehomepark11.tif,Hamming dist 1
+perceptual_dhash,dist_2,Images/harbor/harbor59.tif,Images/mobilehomepark/mobilehomepark11.tif,Hamming dist 2

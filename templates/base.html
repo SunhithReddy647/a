@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-zinc-100 text-zinc-900 antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AeroVision — Intelligent Aerial Image Classification{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Menlo', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Crisp Brutalist Minimal UI Utilities */
+        .brutal-card {
+            background-color: #ffffff;
+            border: 1px solid #e4e4e7;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+        }
+        .brutal-card-hover {
+            transition: all 0.15s ease-in-out;
+        }
+        .brutal-card-hover:hover {
+            border-color: #a1a1aa;
+            box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+        }
+        .brutal-btn-primary {
+            background-color: #09090b;
+            color: #ffffff;
+            border: 1px solid #09090b;
+            transition: all 0.12s ease-in-out;
+        }
+        .brutal-btn-primary:hover {
+            background-color: #27272a;
+            border-color: #27272a;
+        }
+        .brutal-btn-secondary {
+            background-color: #ffffff;
+            color: #18181b;
+            border: 1px solid #d4d4d8;
+            transition: all 0.12s ease-in-out;
+        }
+        .brutal-btn-secondary:hover {
+            background-color: #f4f4f5;
+            border-color: #a1a1aa;
+        }
+        .brutal-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f4f4f5; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+    </style>
+</head>
+<body class="min-h-full bg-zinc-100 p-3 sm:p-5 lg:p-8 flex flex-col justify-between">
+
+    <!-- Viewport Frame Canvas (Margins Around, Crisp High-End Research Canvas) -->
+    <div class="max-w-[1560px] w-full mx-auto bg-white border border-zinc-200/90 rounded-2xl sm:rounded-3xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col min-h-[calc(100vh-2rem)] sm:min-h-[calc(100vh-3rem)]">
+
+        <!-- Top Status Bar -->
+        <div class="bg-zinc-50 border-b border-zinc-200 text-[11px] font-mono py-2 px-4 sm:px-8 text-zinc-600 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    MODELS READY
+                </span>
+                <span class="text-zinc-300 hidden sm:inline">/</span>
+                <span class="hidden sm:inline text-zinc-600">BENCHMARK: <strong class="text-zinc-900">UC Merced · 98.41% Accuracy</strong></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/reports" class="text-zinc-700 hover:text-black font-semibold flex items-center gap-1 transition-colors">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-zinc-700"></i> Reports &amp; Exports
+                </a>
+            </div>
+        </div>
+
+        <!-- Master Navigation Header (Fixture 4 & 5) -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Brand / Logo -->
+                    <div class="flex items-center gap-3">
+                        <a href="/" class="flex items-center gap-3 group">
+                            <div class="h-9 w-9 rounded-xl bg-zinc-950 text-white flex items-center justify-center font-bold shadow-sm group-hover:bg-zinc-800 transition-colors">
+                                <i data-lucide="satellite" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-lg font-extrabold tracking-tight text-zinc-950">
+                                    AeroVision
+                                </span>
+                                <span class="text-[10px] text-zinc-500 block -mt-1 font-mono uppercase tracking-wider">UAV Image Classification</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Primary Public Navigation -->
+                    <nav class="hidden md:flex items-center gap-1.5">
+                        <a href="/" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors {% if active_page == 'home' %}bg-zinc-900 text-white font-bold{% else %}text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100{% endif %}">
+                            Home
+                        </a>
+                        <a href="/about" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors {% if active_page == 'about' %}bg-zinc-900 text-white font-bold{% else %}text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100{% endif %}">
+                            About
+                        </a>
+                        <a href="/classify" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors {% if active_page == 'classify' %}bg-zinc-900 text-white font-bold{% else %}text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100{% endif %}">
+                            Classification
+                        </a>
+
+                        <!-- Research Workspace Dropdown (JS click-toggle) -->
+                        <div class="relative" id="ws-wrapper">
+                            <button type="button" onclick="toggleWorkspaceMenu(event)" id="ws-trigger"
+                                class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors {% if active_page in ['dashboard', 'datasets', 'experiments', 'models', 'metrics', 'agents', 'reports'] %}bg-zinc-100 text-zinc-950 border border-zinc-300 font-bold{% else %}text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100{% endif %}">
+                                <i data-lucide="layers" class="w-3.5 h-3.5 text-zinc-500"></i>
+                                <span>Research Workspace</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200" id="ws-chevron"></i>
+                            </button>
+                            <!-- Popover Menu -->
+                            <div id="ws-dropdown" class="absolute left-0 mt-2 w-64 rounded-2xl bg-white shadow-xl border border-zinc-200 py-2 hidden z-50">
+                                <div class="px-4 py-1 mb-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 font-mono">Workspace Modules</div>
+                                <a href="/dashboard" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Dashboard</span><span class="text-[10px] text-zinc-500">Telemetry, KPIs &amp; Flight Sim</span></div>
+                                </a>
+                                <a href="/datasets" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="database" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Dataset Explorer</span><span class="text-[10px] text-zinc-500">UC Merced, NWPU-RESISC45</span></div>
+                                </a>
+                                <a href="/experiments" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="flask-conical" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Experiment Explorer</span><span class="text-[10px] text-zinc-500">Multi-model benchmark runs</span></div>
+                                </a>
+                                <a href="/models" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="box" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Model Library</span><span class="text-[10px] text-zinc-500">Verified weights &amp; sizes</span></div>
+                                </a>
+                                <a href="/metrics" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Metrics Explorer</span><span class="text-[10px] text-zinc-500">Confusion matrix &amp; per-class F1</span></div>
+                                </a>
+                                <a href="/agents" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="cpu" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Pipeline Steps</span><span class="text-[10px] text-zinc-500">6 deterministic workflow stages</span></div>
+                                </a>
+                                <div class="my-1 border-t border-zinc-100"></div>
+                                <a href="/reports" class="flex items-center gap-3 px-4 py-2 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-50 transition-colors">
+                                    <div class="w-6 h-6 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 border border-zinc-200"><i data-lucide="file-text" class="w-3.5 h-3.5"></i></div>
+                                    <div><span class="font-bold text-zinc-900 block">Publications &amp; Reports</span><span class="text-[10px] text-zinc-500">ReportLab PDF &amp; CSV outputs</span></div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <a href="/contact" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-colors {% if active_page == 'contact' %}bg-zinc-900 text-white font-bold{% else %}text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100{% endif %}">
+                            Contact
+                        </a>
+                    </nav>
+
+                    <!-- Right Action Button -->
+                    <div class="flex items-center gap-3">
+                        <a href="/classify" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold brutal-btn-primary shadow-sm hover:scale-[1.02]">
+                            <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+                            <span>Start Classification</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash Alert Messages -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="p-3.5 mb-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between {% if category == 'success' %}bg-emerald-50 border-emerald-300 text-emerald-800{% elif category == 'error' %}bg-rose-50 border-rose-300 text-rose-800{% else %}bg-amber-50 border-amber-300 text-amber-800{% endif %} font-medium">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button onclick="this.parentElement.remove()" class="text-zinc-400 hover:text-zinc-700 transition-colors">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Main Dynamic Content Block -->
+        <main class="flex-grow">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Minimal Clean Footer -->
+        <footer class="mt-20 border-t border-zinc-200 bg-zinc-50 text-zinc-600 text-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="h-6 w-6 rounded-md bg-zinc-950 text-white flex items-center justify-center text-xs font-bold">
+                                <i data-lucide="satellite" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span class="text-sm font-bold text-zinc-950">AeroVision</span>
+                        </div>
+                        <p class="text-zinc-500 text-xs leading-relaxed">
+                            Deep learning research platform for UAV aerial image classification and remote sensing analysis.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-3 font-mono">Navigation</h4>
+                        <ul class="space-y-1.5 text-zinc-600">
+                            <li><a href="/" class="hover:text-black transition-colors">Home Landing</a></li>
+                            <li><a href="/about" class="hover:text-black transition-colors">Research &amp; Methodology</a></li>
+                            <li><a href="/classify" class="hover:text-black transition-colors">Interactive Classification</a></li>
+                            <li><a href="/dashboard" class="hover:text-black transition-colors">Research Workspace</a></li>
+                            <li><a href="/contact" class="hover:text-black transition-colors">Project Contact</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-3 font-mono">UAV Application Domains</h4>
+                        <ul class="space-y-1.5 text-zinc-600">
+                            <li class="flex items-center gap-1.5"><i data-lucide="sprout" class="w-3.5 h-3.5 text-emerald-600"></i> Precision Agriculture</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600"></i> Disaster Management</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="building" class="w-3.5 h-3.5 text-blue-600"></i> Urban Planning &amp; Smart Cities</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="navigation" class="w-3.5 h-3.5 text-zinc-800"></i> Critical Infrastructure</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-3 font-mono">Research Boundary</h4>
+                        <p class="text-zinc-500 text-[11px] leading-relaxed">
+                            Evaluations on benchmark datasets validate aerial classification algorithms under standardised train/validation/test split protocols.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-t border-zinc-200 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-zinc-500 text-[11px] font-mono">
+                    <p>&copy; 2026 AeroVision. Final Year Research Project.</p>
+                    <p class="flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-600"></span> Verified Models Loaded &amp; Ready
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+    </div><!-- End Viewport Frame Canvas -->
+
+    <script>
+        lucide.createIcons();
+
+        // Research Workspace dropdown — click toggle
+        function toggleWorkspaceMenu(e) {
+            e.stopPropagation();
+            const dd = document.getElementById('ws-dropdown');
+            const chevron = document.getElementById('ws-chevron');
+            const isHidden = dd.classList.contains('hidden');
+            dd.classList.toggle('hidden');
+            chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+        }
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('ws-wrapper');
+            const dd = document.getElementById('ws-dropdown');
+            const chevron = document.getElementById('ws-chevron');
+            if (wrapper && !wrapper.contains(e.target)) {
+                dd.classList.add('hidden');
+                if (chevron) chevron.style.transform = '';
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

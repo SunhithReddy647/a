@@ -1,0 +1,673 @@
+{% extends "base.html" %}
+
+{% block title %}Research Workspace Workbench — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-7xl mx-auto space-y-8">
+
+    <!-- Workspace Header & Unified Workbench Bar -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-6">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                    AeroVision Studio
+                </span>
+                <span class="text-zinc-300">•</span>
+                <span class="text-xs text-zinc-500 font-mono">Unified Research Workspace</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">Application Intelligence Dashboard</h1>
+            <p class="text-xs sm:text-sm text-zinc-500 mt-0.5">Single-pane studio workbench for models, benchmarks, flight simulation, and deliverables.</p>
+        </div>
+
+        <!-- Quick CTAs -->
+        <div class="flex items-center gap-2">
+            <a href="/reports/experiments/EXP_20261107_234810.pdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold brutal-btn-secondary transition-colors font-mono">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>PDF Report</span>
+            </a>
+            <a href="/classify" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold brutal-btn-primary shadow-sm hover:scale-[1.01] transition-transform">
+                <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+                <span>Test Inference</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Segmented Navigation Controller (Innovative Single-Pane Tab Switcher) -->
+    <div class="bg-zinc-100 p-1.5 rounded-2xl border border-zinc-200 flex flex-wrap items-center gap-1 font-mono text-xs">
+        <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition-all bg-white text-zinc-950 shadow-sm border border-zinc-200">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+            <span>Overview</span>
+        </button>
+        <button onclick="switchTab('benchmarks')" id="tab-btn-benchmarks" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
+            <span>Benchmark Runs</span>
+        </button>
+        <button onclick="switchTab('models')" id="tab-btn-models" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="box" class="w-3.5 h-3.5"></i>
+            <span>Model Weights</span>
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+            <span>Flight Simulator</span>
+        </button>
+        <button onclick="switchTab('metrics')" id="tab-btn-metrics" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span>Metrics Explorer</span>
+        </button>
+        <button onclick="switchTab('datasets')" id="tab-btn-datasets" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>Datasets</span>
+        </button>
+        <button onclick="switchTab('reports')" id="tab-btn-reports" class="tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>Exports</span>
+        </button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tab-content-overview" class="tab-panel space-y-6">
+        <!-- 4 Top KPI Badges -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-mono font-bold text-zinc-400 uppercase">Verified Datasets</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-mono mt-1">{{ total_datasets }}</div>
+                <span class="text-[11px] text-zinc-500 font-mono mt-1">UC Merced &bull; NWPU-RESISC45</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-mono font-bold text-zinc-400 uppercase">Completed Experiments</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-mono mt-1">{{ experiments|length }}</div>
+                <span class="text-[11px] text-zinc-500 font-mono mt-1">Multi-Architecture Runs</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-mono font-bold text-zinc-400 uppercase">Trained Checkpoints</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-mono mt-1">{{ total_models_trained }}</div>
+                <span class="text-[11px] text-emerald-700 font-mono font-semibold mt-1">ResNet50 &bull; VGG16 &bull; EffNet</span>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-mono font-bold text-zinc-400 uppercase">Top Test Accuracy</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-mono mt-1">{{ featured.best_acc }}</div>
+                <span class="text-[11px] text-zinc-500 font-mono mt-1">{{ featured.best_arch }} on UC Merced</span>
+            </div>
+        </div>
+
+        <!-- Best Model & Hardware Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Optimal Candidate Banner -->
+            <div class="lg:col-span-8 p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                        <i data-lucide="award" class="w-4 h-4 text-emerald-700"></i>
+                        Recommended Flight Candidate (PRD §13.3)
+                    </span>
+                    <span class="text-xs font-mono text-zinc-400">{{ featured.experiment_id }}</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[11px] text-zinc-500 font-mono block">Architecture</span>
+                        <strong class="text-base text-zinc-950 block mt-0.5">{{ featured.best_arch }}</strong>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[11px] text-zinc-500 font-mono block">Accuracy / F1</span>
+                        <strong class="text-base text-emerald-700 block mt-0.5 font-mono">{{ featured.best_acc }} / {{ featured.best_f1 }}</strong>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[11px] text-zinc-500 font-mono block">Inference Throughput</span>
+                        <strong class="text-base text-zinc-950 block mt-0.5 font-mono">{{ featured.best_fps }}</strong>
+                    </div>
+                </div>
+
+                <p class="text-xs text-zinc-600 leading-relaxed pt-2">
+                    Delivers 98.41% accuracy with a lightweight 15.7 MB footprint, achieving over 250× real-time processing margin on edge hardware.
+                </p>
+            </div>
+
+            <!-- Compute Hardware Profile -->
+            <div class="lg:col-span-4 p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+                    <span class="font-bold uppercase tracking-wider text-zinc-950">Compute Hardware</span>
+                    <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">ACTIVE</span>
+                </div>
+                <div class="space-y-2 text-zinc-600">
+                    <div class="flex justify-between"><span>Framework:</span> <strong class="text-zinc-900">PyTorch 2.x Deep Learning</strong></div>
+                    <div class="flex justify-between"><span>Acceleration:</span> <strong class="text-emerald-700">CUDA GPU Acceleration</strong></div>
+                    <div class="flex justify-between"><span>Precision:</span> <strong class="text-zinc-900">FP16 Automatic Mixed</strong></div>
+                    <div class="flex justify-between"><span>Optimiser:</span> <strong class="text-zinc-900">Adam (ReduceLROnPlateau)</strong></div>
+                    <div class="flex justify-between"><span>Execution Mode:</span> <strong class="text-zinc-900">Isolated Sequential Policy</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Experiment Benchmarks Table -->
+        <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+                <h3 class="text-sm font-bold text-zinc-950 font-mono uppercase tracking-wide">Recent Experiment Benchmarks</h3>
+                <button onclick="switchTab('benchmarks')" class="text-xs font-mono font-bold text-zinc-900 hover:text-emerald-700 flex items-center gap-1">
+                    <span>View Curves &amp; Detail</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-3">Experiment ID</th>
+                            <th class="p-3">Dataset</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Models</th>
+                            <th class="p-3">Top F1</th>
+                            <th class="p-3">Created</th>
+                            <th class="p-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                        {% for exp in experiments %}
+                        <tr class="hover:bg-zinc-50">
+                            <td class="p-3 font-bold text-zinc-950">{{ exp.experiment_id }}</td>
+                            <td class="p-3 capitalize">{{ exp.dataset_display }}</td>
+                            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">{{ exp.status }}</span></td>
+                            <td class="p-3">{{ exp.completed_models }} / {{ exp.total_models }}</td>
+                            <td class="p-3 font-bold text-emerald-700">
+                                {% if exp.best_model and exp.best_model.best_classification_model %}
+                                    {{ "%.2f"|format(exp.best_model.best_classification_model.macro_f1 * 100) }}%
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </td>
+                            <td class="p-3 text-zinc-400">{{ exp.created_at }}</td>
+                            <td class="p-3 text-right space-x-2">
+                                <a href="/experiments/{{ exp.experiment_id }}" class="font-bold text-zinc-900 hover:underline">Details</a>
+                                <a href="/reports/experiments/{{ exp.experiment_id }}.pdf" class="font-bold text-zinc-700 hover:text-black hover:underline">PDF</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: BENCHMARK RUNS & CURVES -->
+    <div id="tab-content-benchmarks" class="tab-panel hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+                <div>
+                    <h3 class="text-base font-bold text-zinc-950">Multi-Model Comparative Benchmark</h3>
+                    <p class="text-xs text-zinc-500 font-mono">Run: EXP_20261107_234810 &bull; Split: Held-Out TEST (315 Samples)</p>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                    <a href="/artifacts/metrics/uc_merced/EXP_20261107_234810/comparison/all_models_comparison.csv" class="px-3 py-1.5 rounded-lg border border-zinc-300 hover:bg-zinc-50 font-bold flex items-center gap-1">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-3">Architecture</th>
+                            <th class="p-3">Test Accuracy</th>
+                            <th class="p-3">Macro F1</th>
+                            <th class="p-3">Latency</th>
+                            <th class="p-3">Throughput</th>
+                            <th class="p-3">Model Size</th>
+                            <th class="p-3">Verdict</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                        {% for m in featured.models_comparison %}
+                        <tr class="hover:bg-zinc-50">
+                            <td class="p-3 font-bold text-zinc-950 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full {% if m.architecture == 'EfficientNet-B0' %}bg-emerald-600{% elif m.architecture == 'ResNet50' %}bg-blue-600{% else %}bg-amber-600{% endif %}"></span>
+                                {{ m.architecture }}
+                            </td>
+                            <td class="p-3 font-bold text-zinc-950">{{ "%.2f"|format(m.accuracy * 100) }}%</td>
+                            <td class="p-3 font-bold text-emerald-700">{{ "%.2f"|format(m.macro_f1 * 100) }}%</td>
+                            <td class="p-3">{{ "%.2f"|format(m.mean_latency_ms or m.inference_mean_latency_ms or 0.0) }} ms</td>
+                            <td class="p-3 font-bold text-zinc-950">{{ "%.1f"|format(m.throughput_fps) }} FPS</td>
+                            <td class="p-3">{{ m.model_size_mb }} MB</td>
+                            <td class="p-3">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if m.architecture == 'EfficientNet-B0' %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-zinc-100 text-zinc-700{% endif %}">
+                                    {{ m.deployment_verdict or ('Real-Time (>= 25 FPS)' if m.throughput_fps >= 25 else 'Near-Real-Time') }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Training & Validation Curves -->
+            <div class="pt-4 border-t border-zinc-100 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-950">Training &amp; Validation Convergence Curves</span>
+                    <div class="flex items-center gap-1.5 font-mono text-xs">
+                        <button onclick="loadCurves('ResNet50')" id="btn-curve-ResNet50" class="curve-btn px-3 py-1 rounded bg-zinc-900 text-white font-bold">ResNet50</button>
+                        <button onclick="loadCurves('EfficientNet-B0')" id="btn-curve-EfficientNet-B0" class="curve-btn px-3 py-1 rounded bg-zinc-100 text-zinc-700 hover:bg-zinc-200">EfficientNet-B0</button>
+                        <button onclick="loadCurves('VGG16')" id="btn-curve-VGG16" class="curve-btn px-3 py-1 rounded bg-zinc-100 text-zinc-700 hover:bg-zinc-200">VGG16</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-xs font-mono font-bold text-zinc-600 block mb-2">Accuracy Convergence (%)</span>
+                        <div class="h-60"><canvas id="accChart"></canvas></div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-xs font-mono font-bold text-zinc-600 block mb-2">Loss Convergence (Cross-Entropy)</span>
+                        <div class="h-60"><canvas id="lossChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: MODEL WEIGHTS -->
+    <div id="tab-content-models" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for m in featured.models_comparison %}
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-5">
+                <div>
+                    <div class="flex items-center justify-between mb-3 font-mono">
+                        <span class="text-base font-bold text-zinc-950">{{ m.architecture }}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">VERIFIED</span>
+                    </div>
+                    <div class="space-y-2 text-xs font-mono text-zinc-600 border-t border-zinc-100 pt-3">
+                        <div class="flex justify-between"><span>Test Accuracy:</span> <strong class="text-zinc-950">{{ "%.2f"|format(m.accuracy * 100) }}%</strong></div>
+                        <div class="flex justify-between"><span>Macro F1:</span> <strong class="text-emerald-700">{{ "%.2f"|format(m.macro_f1 * 100) }}%</strong></div>
+                        <div class="flex justify-between"><span>Throughput:</span> <strong class="text-zinc-950">{{ "%.1f"|format(m.throughput_fps) }} FPS</strong></div>
+                        <div class="flex justify-between"><span>Latency:</span> <strong class="text-zinc-950">{{ "%.2f"|format(m.mean_latency_ms or m.inference_mean_latency_ms or 0.0) }} ms</strong></div>
+                        <div class="flex justify-between"><span>Checkpoint Size:</span> <strong class="text-zinc-950">{{ m.model_size_mb }} MB</strong></div>
+                    </div>
+                </div>
+
+                <a href="/artifacts/models/uc_merced/EXP_20261107_234810/{{ m.architecture }}/best_model.pth" class="w-full py-2.5 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-primary flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download best_model.pth</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TAB 4: FLIGHT SIMULATOR -->
+    <div id="tab-content-simulator" class="tab-panel hidden space-y-6">
+        <div class="p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-6">
+            <div>
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">Edge Feasibility Engine</span>
+                <h3 class="text-xl font-bold text-zinc-950 mt-0.5">Interactive UAV Flight Deployment Simulator</h3>
+                <p class="text-xs text-zinc-500">Calculate Ground Sampling Distance (GSD), ground footprint, and real-time processing margin.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Controls -->
+                <div class="lg:col-span-6 space-y-5">
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-1.5">
+                            <span class="text-zinc-700 font-semibold">UAV Cruise Airspeed:</span>
+                            <span class="text-zinc-950 font-bold" id="speed-val">15 m/s (54 km/h)</span>
+                        </div>
+                        <input type="range" id="speed-slider" min="5" max="35" value="15" oninput="updateFlightSim()" class="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-zinc-900">
+                        <div class="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
+                            <span>5 m/s (Hover Survey)</span>
+                            <span>15 m/s (Standard Drone)</span>
+                            <span>35 m/s (Fixed-Wing)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-mono mb-1.5">
+                            <span class="text-zinc-700 font-semibold">Flight Altitude (AGL):</span>
+                            <span class="text-zinc-950 font-bold" id="alt-val">100 m</span>
+                        </div>
+                        <input type="range" id="alt-slider" min="30" max="250" value="100" oninput="updateFlightSim()" class="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-zinc-900">
+                        <div class="flex justify-between text-[10px] text-zinc-400 font-mono mt-1">
+                            <span>30m (Close Crop Inspection)</span>
+                            <span>100m (Standard Mapping)</span>
+                            <span>250m (High-Altitude Survey)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HUD Gauges -->
+                <div class="lg:col-span-6 grid grid-cols-2 gap-3 font-mono text-xs">
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[10px] text-zinc-400 block uppercase">Ground Resolution (GSD)</span>
+                        <div class="text-xl font-extrabold text-zinc-950 mt-1" id="sim-gsd">3.8 cm/px</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[10px] text-zinc-400 block uppercase">Footprint Width</span>
+                        <div class="text-xl font-extrabold text-zinc-950 mt-1" id="sim-footprint">140 m</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[10px] text-zinc-400 block uppercase">Required Capture Interval</span>
+                        <div class="text-xl font-extrabold text-zinc-950 mt-1" id="sim-interval">2.33 sec</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <span class="text-[10px] text-zinc-400 block uppercase">Required Capture Rate</span>
+                        <div class="text-xl font-extrabold text-emerald-700 mt-1" id="sim-req-fps">0.43 FPS</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Margin Verdict -->
+            <div class="pt-4 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                <span class="font-bold text-zinc-700">Real-Time Edge Flight Headroom:</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold" id="sim-verdict-eff">
+                        EfficientNet-B0: 255× Margin (PASS)
+                    </span>
+                    <span class="px-3 py-1 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300 font-bold" id="sim-verdict-res">
+                        ResNet50: 333× Margin (PASS)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: METRICS EXPLORER & COLLAPSIBLE PER-CLASS REPORT -->
+    <div id="tab-content-metrics" class="tab-panel hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-6">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-3 font-mono">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-950">Verified Global Classification Metrics</span>
+                <span class="text-xs text-zinc-400">UC Merced &bull; EXP_20261107_234810</span>
+            </div>
+
+            <!-- Global Metric Chips -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
+                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                    <span class="text-[11px] text-zinc-400 block uppercase">Top Accuracy</span>
+                    <div class="text-2xl font-extrabold text-zinc-950 mt-0.5">98.41%</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                    <span class="text-[11px] text-zinc-400 block uppercase">Macro F1</span>
+                    <div class="text-2xl font-extrabold text-emerald-700 mt-0.5">98.40%</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                    <span class="text-[11px] text-zinc-400 block uppercase">Inference Latency</span>
+                    <div class="text-2xl font-extrabold text-zinc-950 mt-0.5">6.98 ms</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+                    <span class="text-[11px] text-zinc-400 block uppercase">Calibration ECE</span>
+                    <div class="text-2xl font-extrabold text-zinc-950 mt-0.5">0.0087</div>
+                </div>
+            </div>
+
+            <!-- Progressive Disclosure Toggle for 21-Class Details -->
+            <div class="pt-2">
+                <button type="button" onclick="togglePerClassReport()" id="btn-toggle-classes" class="w-full py-2.5 px-4 rounded-xl border border-zinc-300 hover:bg-zinc-50 font-mono text-xs font-bold text-zinc-800 flex items-center justify-between transition-colors">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="table" class="w-4 h-4 text-zinc-600"></i>
+                        <span>Show Detailed Per-Class Breakdown (21 Classes)</span>
+                    </span>
+                    <i data-lucide="chevron-down" id="class-report-chevron" class="w-4 h-4 text-zinc-500 transition-transform"></i>
+                </button>
+
+                <!-- Hidden Collapsible Table -->
+                <div id="per-class-container" class="hidden mt-4 overflow-x-auto border border-zinc-200 rounded-xl">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-3">Class Name</th>
+                                <th class="p-3">Precision</th>
+                                <th class="p-3">Recall</th>
+                                <th class="p-3">F1-Score</th>
+                                <th class="p-3">Support</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                            {% for r in class_reports %}
+                            <tr class="hover:bg-zinc-50">
+                                <td class="p-3 font-bold text-zinc-950 capitalize">{{ r.class_name }}</td>
+                                <td class="p-3">{{ "%.2f"|format(r.precision|float * 100) }}%</td>
+                                <td class="p-3">{{ "%.2f"|format(r.recall|float * 100) }}%</td>
+                                <td class="p-3 font-bold text-emerald-700">{{ "%.2f"|format(r.f1_score|float * 100) }}%</td>
+                                <td class="p-3 text-zinc-500">{{ r.support }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: DATASETS -->
+    <div id="tab-content-datasets" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- UC Merced -->
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-base font-bold text-zinc-950">UC Merced Land Use</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">VERIFIED</span>
+                    </div>
+                    <p class="text-xs text-zinc-600 leading-relaxed mb-4">
+                        21 land-use categories, 2,100 high-resolution aerial imagery tiles (256×256 px, 0.3m GSD).
+                    </p>
+                    <div class="space-y-1.5 text-xs font-mono text-zinc-600 border-t border-zinc-100 pt-3">
+                        <div class="flex justify-between"><span>Classes:</span> <strong class="text-zinc-950">21</strong></div>
+                        <div class="flex justify-between"><span>Splits:</span> <strong class="text-zinc-950">70% Train &bull; 15% Val &bull; 15% Test</strong></div>
+                        <div class="flex justify-between"><span>Integrity:</span> <strong class="text-emerald-700">0 Corrupt &bull; 0 Duplicate Leakage</strong></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <a href="/datasets/uc_merced" class="w-full py-2 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-secondary text-center">Inspect Classes</a>
+                    <a href="/artifacts/datasets/manifests/uc_merced/manifest.json" class="w-full py-2 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-primary text-center">Manifest JSON</a>
+                </div>
+            </div>
+
+            <!-- NWPU-RESISC45 -->
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-base font-bold text-zinc-950">NWPU-RESISC45</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">VERIFIED</span>
+                    </div>
+                    <p class="text-xs text-zinc-600 leading-relaxed mb-4">
+                        45 remote sensing categories, 31,500 images across varying flight conditions.
+                    </p>
+                    <div class="space-y-1.5 text-xs font-mono text-zinc-600 border-t border-zinc-100 pt-3">
+                        <div class="flex justify-between"><span>Classes:</span> <strong class="text-zinc-950">45</strong></div>
+                        <div class="flex justify-between"><span>Total Samples:</span> <strong class="text-zinc-950">31,500</strong></div>
+                        <div class="flex justify-between"><span>Integrity:</span> <strong class="text-emerald-700">Audit Passed (0 Corrupted)</strong></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <a href="/datasets/nwpu_resisc45" class="w-full py-2 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-secondary text-center">Inspect Classes</a>
+                    <a href="/artifacts/datasets/manifests/nwpu_resisc45/manifest.json" class="w-full py-2 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-primary text-center">Manifest JSON</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 7: REPORTS & EXPORTS -->
+    <div id="tab-content-reports" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                    <i data-lucide="file-text" class="w-6 h-6 text-emerald-700 mb-2"></i>
+                    <h3 class="text-base font-bold text-zinc-950">Research PDF Report</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">
+                        Publication-ready multi-page report with benchmark tables, confusion matrices, and hardware profile.
+                    </p>
+                </div>
+                <a href="/reports/experiments/EXP_20261107_234810.pdf" class="w-full py-2.5 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-primary text-center flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download PDF</span>
+                </a>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                    <i data-lucide="table" class="w-6 h-6 text-zinc-900 mb-2"></i>
+                    <h3 class="text-base font-bold text-zinc-950">Comparison CSV</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">
+                        Raw comparative benchmark metrics across ResNet50, VGG16, and EfficientNet-B0.
+                    </p>
+                </div>
+                <a href="/artifacts/metrics/uc_merced/EXP_20261107_234810/comparison/all_models_comparison.csv" class="w-full py-2.5 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-secondary text-center flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download CSV</span>
+                </a>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                    <i data-lucide="code" class="w-6 h-6 text-zinc-900 mb-2"></i>
+                    <h3 class="text-base font-bold text-zinc-950">Experiment JSON</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">
+                        Machine-readable benchmark summary, per-class F1-scores, and calibration diagnostics.
+                    </p>
+                </div>
+                <a href="/artifacts/metrics/uc_merced/EXP_20261107_234810/comparison/all_models_comparison.json" class="w-full py-2.5 px-3 rounded-xl font-mono text-xs font-bold brutal-btn-secondary text-center flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download JSON</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Interactive Workbench Client Script -->
+<script>
+    // Tab Switching Logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.className = 'tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold transition-all text-zinc-600 hover:text-zinc-950';
+        });
+
+        const activePanel = document.getElementById('tab-content-' + tabId);
+        const activeBtn = document.getElementById('tab-btn-' + tabId);
+
+        if (activePanel) activePanel.classList.remove('hidden');
+        if (activeBtn) {
+            activeBtn.className = 'tab-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition-all bg-white text-zinc-950 shadow-sm border border-zinc-200';
+        }
+
+        // Update URL hash without reload
+        history.replaceState(null, null, '#' + tabId);
+
+        // If switching to benchmarks, ensure charts are rendered
+        if (tabId === 'benchmarks' && !chartsInitialized) {
+            initCharts();
+        }
+    }
+
+    // Toggle Per-Class Report Drawer
+    function togglePerClassReport() {
+        const container = document.getElementById('per-class-container');
+        const chevron = document.getElementById('class-report-chevron');
+        if (container.classList.contains('hidden')) {
+            container.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+        } else {
+            container.classList.add('hidden');
+            chevron.classList.remove('rotate-180');
+        }
+    }
+
+    // UAV Flight Simulator Math
+    function updateFlightSim() {
+        const speed = parseFloat(document.getElementById('speed-slider').value);
+        const alt = parseFloat(document.getElementById('alt-slider').value);
+
+        document.getElementById('speed-val').textContent = speed + ' m/s (' + Math.round(speed * 3.6) + ' km/h)';
+        document.getElementById('alt-val').textContent = alt + ' m AGL';
+
+        const gsd = (alt * 0.038).toFixed(1);
+        document.getElementById('sim-gsd').textContent = gsd + ' cm/px';
+
+        const footprint = Math.round(1.4 * alt);
+        document.getElementById('sim-footprint').textContent = footprint + ' m';
+
+        const advance = footprint * 0.25;
+        const interval = (advance / speed).toFixed(2);
+        document.getElementById('sim-interval').textContent = interval + ' sec';
+
+        const reqFps = (1.0 / (advance / speed)).toFixed(2);
+        document.getElementById('sim-req-fps').textContent = reqFps + ' FPS';
+
+        const effMargin = Math.round(109.7 / reqFps);
+        const resMargin = Math.round(143.3 / reqFps);
+
+        document.getElementById('sim-verdict-eff').textContent = 'EfficientNet-B0: ' + effMargin + '× Margin (PASS)';
+        document.getElementById('sim-verdict-res').textContent = 'ResNet50: ' + resMargin + '× Margin (PASS)';
+    }
+
+    // Dynamic Chart.js Convergence Curves
+    let accChartInstance = null;
+    let lossChartInstance = null;
+    let chartsInitialized = false;
+
+    function initCharts() {
+        chartsInitialized = true;
+        loadCurves('ResNet50');
+    }
+
+    function loadCurves(arch) {
+        document.querySelectorAll('.curve-btn').forEach(b => {
+            b.className = 'curve-btn px-3 py-1 rounded bg-zinc-100 text-zinc-700 hover:bg-zinc-200';
+        });
+        const activeBtn = document.getElementById('btn-curve-' + arch);
+        if (activeBtn) activeBtn.className = 'curve-btn px-3 py-1 rounded bg-zinc-900 text-white font-bold';
+
+        fetch('/api/experiments/EXP_20261107_234810/history/' + arch)
+            .then(res => res.json())
+            .then(data => {
+                const labels = data.map(d => 'Ep ' + d.epoch);
+                const trainAcc = data.map(d => (d.train_accuracy * 100).toFixed(1));
+                const valAcc = data.map(d => (d.val_accuracy * 100).toFixed(1));
+                const trainLoss = data.map(d => d.train_loss.toFixed(3));
+                const valLoss = data.map(d => d.val_loss.toFixed(3));
+
+                // Accuracy Chart
+                if (accChartInstance) accChartInstance.destroy();
+                const accCtx = document.getElementById('accChart').getContext('2d');
+                accChartInstance = new Chart(accCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Train Acc (%)', data: trainAcc, borderColor: '#18181b', borderWidth: 2, tension: 0.2 },
+                            { label: 'Val Acc (%)', data: valAcc, borderColor: '#16a34a', borderWidth: 2, tension: 0.2 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                // Loss Chart
+                if (lossChartInstance) lossChartInstance.destroy();
+                const lossCtx = document.getElementById('lossChart').getContext('2d');
+                lossChartInstance = new Chart(lossCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Train Loss', data: trainLoss, borderColor: '#71717a', borderWidth: 2, tension: 0.2 },
+                            { label: 'Val Loss', data: valLoss, borderColor: '#dc2626', borderWidth: 2, tension: 0.2 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            })
+            .catch(err => console.error('Failed to load training history', err));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateFlightSim();
+        // Check hash
+        const hash = window.location.hash.replace('#', '');
+        if (hash && document.getElementById('tab-content-' + hash)) {
+            switchTab(hash);
+        }
+    });
+</script>
+{% endblock %}

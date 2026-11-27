@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block title %}Aerial Image Classification &amp; Grad-CAM — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-12 sm:py-16 max-w-7xl mx-auto space-y-10">
+
+    <!-- ═══ HEADER ══════════════════════════════════════════════════════════ -->
+    <div class="max-w-3xl">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 mb-2">
+            Interactive Classification Studio · Grad-CAM Explainability
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">Aerial Scene Classification Studio</h1>
+        <p class="text-sm text-zinc-500 mt-2 leading-relaxed">
+            Test verified deep learning models with Grad-CAM visual attention heatmaps, class probability distributions, and operational UAV flight guidance.
+        </p>
+    </div>
+
+    <!-- ═══ STUDIO GRID ══════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- ── Left Column: Configuration & Input ────────────────────────── -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 space-y-6 shadow-sm">
+                <form id="classify-form" method="POST" action="/classify" enctype="multipart/form-data" class="space-y-6">
+                    <input type="hidden" name="sample_choice" id="sample-choice-input" value="">
+
+                    <!-- Target Benchmark Dataset -->
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-2">Target Dataset</label>
+                        <select name="dataset" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 font-mono transition-colors">
+                            {% for e in experiments %}
+                            <option value="{{ e.dataset_name }}" {% if selected_dataset == e.dataset_name %}selected{% endif %}>
+                                {{ e.dataset_display }} ({{ e.experiment_id }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Architecture Selector -->
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-2">Architecture</label>
+                        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                            {% for arch in ['ResNet50', 'EfficientNet-B0', 'VGG16'] %}
+                            <label class="cursor-pointer">
+                                <input type="radio" name="architecture" value="{{ arch }}" class="peer sr-only" {% if selected_arch == arch %}checked{% endif %}>
+                                <div class="p-3 rounded-xl text-center border border-zinc-200 bg-zinc-50 peer-checked:border-zinc-950 peer-checked:bg-zinc-900 peer-checked:text-white text-zinc-700 transition-all font-semibold">
+                                    <div class="text-[11px] font-bold">{{ arch }}</div>
+                                    <span class="text-[9px] text-zinc-400 peer-checked:text-zinc-300 block mt-1">
+                                        {% if arch == 'EfficientNet-B0' %}110 FPS · 16MB{% elif arch == 'ResNet50' %}143 FPS · 90MB{% else %}10 FPS · 512MB{% endif %}
+                                    </span>
+                                </div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Instant Benchmark Sample Quick Chips -->
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-2">Quick Benchmark Samples</label>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                            <button type="button" onclick="submitSample('agricultural')" class="p-3 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-800 text-left transition-all flex items-center gap-3">
+                                <span class="text-xl">🌾</span>
+                                <div><strong class="block text-zinc-900 font-bold">Agriculture</strong><span class="text-[10px] text-zinc-500">Crop canopy</span></div>
+                            </button>
+                            <button type="button" onclick="submitSample('river')" class="p-3 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-800 text-left transition-all flex items-center gap-3">
+                                <span class="text-xl">🌊</span>
+                                <div><strong class="block text-zinc-900 font-bold">River Basin</strong><span class="text-[10px] text-zinc-500">Water boundary</span></div>
+                            </button>
+                            <button type="button" onclick="submitSample('denseresidential')" class="p-3 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-800 text-left transition-all flex items-center gap-3">
+                                <span class="text-xl">🏘️</span>
+                                <div><strong class="block text-zinc-900 font-bold">Residential</strong><span class="text-[10px] text-zinc-500">Urban roofs</span></div>
+                            </button>
+                            <button type="button" onclick="submitSample('airplane')" class="p-3 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-800 text-left transition-all flex items-center gap-3">
+                                <span class="text-xl">✈️</span>
+                                <div><strong class="block text-zinc-900 font-bold">Runway</strong><span class="text-[10px] text-zinc-500">Airport apron</span></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Input with Drag & Drop Preview -->
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-2">Or Upload Custom Aerial Frame</label>
+                        <div id="drop-zone" class="border-2 border-dashed border-zinc-200 hover:border-zinc-900 rounded-2xl p-6 text-center cursor-pointer transition-all bg-zinc-50/60 hover:bg-zinc-50">
+                            <input type="file" name="image" id="file-input" class="hidden" accept=".jpg,.jpeg,.png,.tif,.tiff,.bmp" onchange="previewFile(event)">
+                            <div id="upload-prompt" class="space-y-2">
+                                <div class="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto text-zinc-500">
+                                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                                </div>
+                                <div class="text-xs text-zinc-900 font-bold">Click to select or drag &amp; drop</div>
+                                <div class="text-[10px] text-zinc-400 font-mono">JPG, PNG, TIFF up to 64MB</div>
+                            </div>
+                            <div id="image-preview-wrapper" class="hidden mt-2">
+                                <img id="image-preview" src="#" alt="Preview" class="max-h-40 mx-auto rounded-xl border border-zinc-200 object-cover shadow-sm">
+                                <p id="file-name" class="text-[11px] text-zinc-600 mt-2 font-mono"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submit-btn" class="w-full py-3.5 px-4 rounded-xl font-mono text-xs font-bold brutal-btn-primary shadow-sm flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Run Model Inference &amp; Grad-CAM</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Preprocessing Note -->
+            <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-500 font-mono space-y-2">
+                <div class="flex items-center gap-2 text-zinc-900 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Invariance Pipeline Active</span>
+                </div>
+                <p class="text-[11px] leading-relaxed">Inputs resized to 224×224 px &amp; ImageNet normalised. Models consume frozen pre-trained weights with zero retraining on upload.</p>
+            </div>
+        </div>
+
+        <!-- ── Right Column: Inference Results & Explainability ─────────── -->
+        <div class="lg:col-span-7">
+            {% if result %}
+            <div class="space-y-6">
+                <!-- Main Classification Result Banner -->
+                <div class="p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-6">
+
+                    <!-- Top Title & Confidence -->
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between pb-5 border-b border-zinc-100 gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400">Classification Result</span>
+                                {% if result.domain_details %}
+                                <span class="text-[10px] px-2.5 py-0.5 rounded-full font-mono font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    {{ result.domain_details.pillar }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            <h2 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 capitalize tracking-tight">{{ result.predicted_class }}</h2>
+                        </div>
+                        <div class="text-left sm:text-right font-mono">
+                            <span class="text-[10px] text-zinc-400 block uppercase tracking-widest">Confidence Score</span>
+                            <span class="text-3xl font-extrabold {% if result.is_low_confidence %}text-amber-600{% else %}text-emerald-700{% endif %}">
+                                {{ result.confidence_pct }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if result.is_low_confidence %}
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-600"></i>
+                        <span>{{ result.low_confidence_warning }}</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Grad-CAM Explainability Viewer with Opacity Slider -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-zinc-950 flex items-center gap-2 font-mono">
+                                <i data-lucide="eye" class="w-4 h-4 text-emerald-700"></i>
+                                <span>Grad-CAM Explainability Overlay</span>
+                            </span>
+                            <div class="inline-flex rounded-xl p-1 bg-zinc-100 border border-zinc-200 text-[10px] font-mono">
+                                <button type="button" onclick="setViewMode('overlay')" id="btn-overlay" class="px-3 py-1 rounded-lg font-bold bg-zinc-950 text-white transition-colors">Overlay</button>
+                                <button type="button" onclick="setViewMode('original')" id="btn-original" class="px-3 py-1 rounded-lg text-zinc-600 hover:text-black transition-colors">Original</button>
+                                {% if result.pure_heatmap_url %}
+                                <button type="button" onclick="setViewMode('heat')" id="btn-heat" class="px-3 py-1 rounded-lg text-zinc-600 hover:text-black transition-colors">Heatmap</button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Viewer -->
+                        <div class="relative rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100 flex items-center justify-center min-h-[300px]">
+                            <img id="img-original" src="{{ result.uploaded_image_url }}" alt="Original Aerial Input" class="w-full h-80 sm:h-96 object-cover rounded-xl transition-all">
+                            {% if result.gradcam_url %}
+                            <img id="img-overlay" src="{{ result.gradcam_url }}" alt="Grad-CAM Overlay" class="absolute inset-0 w-full h-80 sm:h-96 object-cover rounded-xl transition-opacity">
+                            {% endif %}
+                            {% if result.pure_heatmap_url %}
+                            <img id="img-heat" src="{{ result.pure_heatmap_url }}" alt="Activation Heatmap" class="absolute inset-0 w-full h-80 sm:h-96 object-cover rounded-xl hidden">
+                            {% endif %}
+                        </div>
+
+                        <!-- Opacity Slider -->
+                        <div class="pt-1 flex items-center justify-between gap-4 font-mono text-xs">
+                            <span class="text-zinc-500 text-[11px]">Overlay Transparency:</span>
+                            <div class="flex items-center gap-3 flex-grow max-w-xs">
+                                <input type="range" id="opacity-slider" min="0" max="100" value="100" oninput="adjustOpacity(this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-zinc-900">
+                                <span class="text-[11px] text-zinc-900 font-bold min-w-[3ch] text-right" id="opacity-val">100%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Operational Guidance & Edge Stats Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        {% if result.domain_details %}
+                        <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-1.5">
+                            <span class="font-bold text-zinc-950 font-mono text-[10px] uppercase tracking-widest block">UAV Operational Guidance</span>
+                            <p class="text-zinc-600 leading-relaxed text-xs">
+                                {{ result.domain_details.operational_action }}
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        {% if result.edge_feasibility %}
+                        <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2 font-mono">
+                            <span class="font-bold text-zinc-950 text-[10px] uppercase tracking-widest block">Edge Flight Profile</span>
+                            <div class="flex justify-between text-zinc-600 text-[11px]"><span class="text-zinc-400">Latency:</span> <strong class="text-zinc-950">{{ result.edge_feasibility.latency_ms }} ms</strong></div>
+                            <div class="flex justify-between text-zinc-600 text-[11px]"><span class="text-zinc-400">Speed:</span> <strong class="text-emerald-700 font-bold">{{ result.edge_feasibility.fps }} FPS</strong></div>
+                            <div class="flex justify-between text-zinc-600 text-[11px]"><span class="text-zinc-400">Model Footprint:</span> <strong class="text-zinc-950">{{ result.edge_feasibility.footprint_mb }} MB</strong></div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Top 5 Alternatives -->
+                    <div class="border-t border-zinc-100 pt-5 space-y-3">
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 block">
+                            Top Alternative Class Probabilities
+                        </span>
+                        <div class="space-y-2.5 font-mono text-xs">
+                            {% for alt in result.top5_alternatives %}
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]">
+                                    <span class="font-bold capitalize text-zinc-900">{{ alt.class_name }}</span>
+                                    <span class="text-zinc-600 font-semibold">{{ alt.confidence_pct }}%</span>
+                                </div>
+                                <div class="w-full bg-zinc-100 rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-zinc-900 h-1.5 rounded-full" style="width: {{ alt.confidence_pct }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Spatial Saliency Diagnostics Toggle -->
+                    {% if result.saliency_diagnostics %}
+                    <div class="pt-3 border-t border-zinc-100">
+                        <button type="button" onclick="toggleSaliency()" class="text-xs font-mono font-bold text-zinc-600 hover:text-zinc-950 flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            <span>View Spatial Saliency Diagnostics</span>
+                            <i data-lucide="chevron-down" id="saliency-chevron" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+                        </button>
+                        <div id="saliency-drawer" class="hidden mt-3 p-5 rounded-2xl bg-zinc-50 border border-zinc-200 font-mono text-xs space-y-2">
+                            <div class="flex justify-between"><span class="text-zinc-400">Peak ROI Quadrant:</span> <strong class="text-zinc-950">{{ result.saliency_diagnostics.peak_quadrant }}</strong></div>
+                            <div class="flex justify-between"><span class="text-zinc-400">Salient Coverage:</span> <strong class="text-zinc-950">{{ result.saliency_diagnostics.salient_coverage_pct }}% of field</strong></div>
+                            <div class="flex justify-between"><span class="text-zinc-400">Attention Verdict:</span> <strong class="text-zinc-950">{{ result.saliency_diagnostics.focus_verdict }}</strong></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <!-- Empty State Placeholder -->
+            <div class="p-16 rounded-3xl bg-white border border-dashed border-zinc-200 text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-zinc-400 flex items-center justify-center mx-auto">
+                    <i data-lucide="scan" class="w-7 h-7"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-bold text-zinc-950">Awaiting Image Input</h3>
+                    <p class="text-xs text-zinc-500 max-w-sm mx-auto leading-relaxed">
+                        Select an instant benchmark sample on the left, or upload your own aerial frame to generate predictions and Grad-CAM activations.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewFile(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('image-preview').src = e.target.result;
+                document.getElementById('file-name').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+                document.getElementById('image-preview-wrapper').classList.remove('hidden');
+                document.getElementById('upload-prompt').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function submitSample(label) {
+        document.getElementById('sample-choice-input').value = label;
+        document.getElementById('file-input').required = false;
+        document.getElementById('classify-form').submit();
+    }
+
+    function adjustOpacity(val) {
+        const overlay = document.getElementById('img-overlay');
+        const valSpan = document.getElementById('opacity-val');
+        if (overlay) overlay.style.opacity = val / 100.0;
+        if (valSpan) valSpan.textContent = val + '%';
+    }
+
+    function setViewMode(mode) {
+        const original = document.getElementById('img-original');
+        const overlay = document.getElementById('img-overlay');
+        const heat = document.getElementById('img-heat');
+
+        const btnOverlay = document.getElementById('btn-overlay');
+        const btnOriginal = document.getElementById('btn-original');
+        const btnHeat = document.getElementById('btn-heat');
+
+        [btnOverlay, btnOriginal, btnHeat].forEach(b => {
+            if (b) b.className = 'px-3 py-1 rounded-lg text-zinc-600 hover:text-black transition-colors';
+        });
+
+        if (mode === 'overlay') {
+            if (btnOverlay) btnOverlay.className = 'px-3 py-1 rounded-lg font-bold bg-zinc-950 text-white transition-colors';
+            if (overlay) overlay.classList.remove('hidden');
+            if (original) original.classList.remove('hidden');
+            if (heat) heat.classList.add('hidden');
+        } else if (mode === 'original') {
+            if (btnOriginal) btnOriginal.className = 'px-3 py-1 rounded-lg font-bold bg-zinc-950 text-white transition-colors';
+            if (overlay) overlay.classList.add('hidden');
+            if (original) original.classList.remove('hidden');
+            if (heat) heat.classList.add('hidden');
+        } else if (mode === 'heat') {
+            if (btnHeat) btnHeat.className = 'px-3 py-1 rounded-lg font-bold bg-zinc-950 text-white transition-colors';
+            if (heat) heat.classList.remove('hidden');
+            if (overlay) overlay.classList.add('hidden');
+            if (original) original.classList.add('hidden');
+        }
+    }
+
+    function toggleSaliency() {
+        const drawer = document.getElementById('saliency-drawer');
+        const chevron = document.getElementById('saliency-chevron');
+        if (drawer.classList.contains('hidden')) {
+            drawer.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+        } else {
+            drawer.classList.add('hidden');
+            chevron.classList.remove('rotate-180');
+        }
+    }
+
+    // Drag and Drop
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    if (dropZone && fileInput) {
+        ['dragenter', 'dragover'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.add('border-zinc-950', 'bg-zinc-100'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.remove('border-zinc-950', 'bg-zinc-100'); }, false);
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            if (dt.files && dt.files.length > 0) {
+                fileInput.files = dt.files;
+                previewFile({ target: { files: dt.files } });
+            }
+        });
+        dropZone.addEventListener('click', () => fileInput.click());
+    }
+</script>
+{% endblock %}

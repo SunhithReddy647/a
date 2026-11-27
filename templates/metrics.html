@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Metrics &amp; Evaluation Explorer — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-12 sm:py-16 max-w-7xl mx-auto space-y-10">
+
+    <!-- ═══ HEADER & CONTROLS ═══════════════════════════════════════════════ -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-zinc-100 pb-8">
+        <div>
+            <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 mb-2">
+                Quantitative Evaluation · Held-Out Test Data Only
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">Metrics &amp; Evaluation Explorer</h1>
+            <p class="text-sm text-zinc-500 mt-2 max-w-xl leading-relaxed">
+                Independent validation and test performance evaluated under strict zero-leakage protocol (PRD §12).
+            </p>
+        </div>
+
+        <!-- Filter Form -->
+        <form method="GET" action="/metrics" class="flex flex-wrap items-center gap-2 font-mono shrink-0">
+            <select name="dataset" class="bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 font-medium transition-colors" onchange="this.form.submit()">
+                {% for exp in experiments %}
+                <option value="{{ exp.dataset_name }}" {% if selected_dataset == exp.dataset_name %}selected{% endif %}>
+                    {{ exp.dataset_display }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="architecture" class="bg-zinc-50 border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-900 focus:outline-none focus:border-zinc-950 font-medium transition-colors" onchange="this.form.submit()">
+                {% for arch in ['ResNet50', 'VGG16', 'EfficientNet-B0'] %}
+                <option value="{{ arch }}" {% if selected_arch == arch %}selected{% endif %}>{{ arch }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    {% if metrics %}
+    <!-- ═══ 6 CORE METRIC CARDS ═════════════════════════════════════════════ -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 font-mono">
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Test Accuracy</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ "%.2f"|format((metrics.accuracy or metrics.top1_accuracy or 0.0) * 100) }}%</span>
+            <span class="text-[9px] text-zinc-400 mt-2 block">Top-1 Overall</span>
+        </div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Macro Precision</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ "%.2f"|format((metrics.macro_precision or 0.0) * 100) }}%</span>
+            <span class="text-[9px] text-zinc-400 mt-2 block">Unweighted Mean</span>
+        </div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Macro Recall</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ "%.2f"|format((metrics.macro_recall or 0.0) * 100) }}%</span>
+            <span class="text-[9px] text-zinc-400 mt-2 block">True Positive Rate</span>
+        </div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Macro F1</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight">{{ "%.2f"|format((metrics.macro_f1 or 0.0) * 100) }}%</span>
+            <span class="text-[9px] text-emerald-700 font-semibold mt-2 block">Primary Benchmark</span>
+        </div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Weighted F1</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ "%.2f"|format((metrics.weighted_f1 or 0.0) * 100) }}%</span>
+            <span class="text-[9px] text-zinc-400 mt-2 block">Class Weighted</span>
+        </div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between">
+            <span class="text-[10px] text-zinc-400 block mb-1 uppercase font-bold tracking-widest">Calibration ECE</span>
+            <span class="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ "%.4f"|format(metrics.ece or metrics.expected_calibration_error or 0.0) }}</span>
+            <span class="text-[9px] text-zinc-400 mt-2 block">Expected Error</span>
+        </div>
+    </div>
+
+    <!-- ═══ FULL CLASSIFICATION REPORT TABLE ═════════════════════════════════ -->
+    <div class="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm">
+        <div class="p-5 sm:p-6 border-b border-zinc-100 flex items-center justify-between flex-wrap gap-4">
+            <div>
+                <h3 class="text-sm font-bold text-zinc-950 uppercase font-mono tracking-widest">Full Classification Report</h3>
+                <span class="text-xs text-zinc-400 font-mono mt-0.5 block">Per-class precision, recall, and harmonic F1 measure</span>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-xs">
+                <a href="/artifacts/metrics/{{ selected_dataset }}/{{ selected_exp }}/{{ selected_arch }}/classification_report.csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+                </a>
+                <a href="/artifacts/metrics/{{ selected_dataset }}/{{ selected_exp }}/{{ selected_arch }}/classification_report.txt" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> TXT
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-left text-xs font-mono">
+                <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase text-[10px] sticky top-0 z-10">
+                    <tr>
+                        <th class="p-3.5 font-bold tracking-widest bg-zinc-50">Class Name</th>
+                        <th class="p-3.5 font-bold tracking-widest bg-zinc-50">Precision</th>
+                        <th class="p-3.5 font-bold tracking-widest bg-zinc-50">Recall</th>
+                        <th class="p-3.5 font-bold tracking-widest bg-zinc-50">F1-Score</th>
+                        <th class="p-3.5 font-bold tracking-widest bg-zinc-50">Support</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                    {% for row in class_reports or classification_rows %}
+                    <tr class="hover:bg-zinc-50/70 transition-colors">
+                        <td class="p-3.5 font-bold text-zinc-950 capitalize">{{ row.class_name }}</td>
+                        <td class="p-3.5">{{ "%.4f"|format(row.precision|float) if row.precision else "-" }}</td>
+                        <td class="p-3.5">{{ "%.4f"|format(row.recall|float) if row.recall else "-" }}</td>
+                        <td class="p-3.5 font-bold text-emerald-700">{{ "%.4f"|format(row.f1_score|float) if row.f1_score else "-" }}</td>
+                        <td class="p-3.5 text-zinc-500">{{ row.support }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ EVALUATION NOTES ═════════════════════════════════════════════════ -->
+    <div class="p-6 sm:p-7 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3">
+        <div class="flex items-center gap-2">
+            <i data-lucide="file-code" class="w-4 h-4 text-zinc-600"></i>
+            <h3 class="text-xs font-bold text-zinc-950 font-mono uppercase tracking-widest">Evaluation Summary (evaluation_notes.txt)</h3>
+        </div>
+        <pre class="bg-white p-5 rounded-xl text-xs text-zinc-700 overflow-x-auto border border-zinc-200 leading-relaxed font-mono whitespace-pre-wrap">{{ eval_notes or evaluation_notes }}</pre>
+    </div>
+
+    {% else %}
+    <div class="p-16 rounded-3xl bg-white border border-dashed border-zinc-200 text-center text-zinc-500 font-mono">
+        No evaluation metrics found for selected criteria.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

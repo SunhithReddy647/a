@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Explorer — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-10 max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 font-mono">Data Intelligence</span>
+                <span class="text-zinc-300">•</span>
+                <span class="text-xs text-zinc-500 font-mono">Zero-Leakage Manifests</span>
+            </div>
+            <h1 class="text-3xl font-extrabold text-zinc-950">Benchmark Dataset Explorer</h1>
+            <p class="text-xs sm:text-sm text-zinc-600 mt-0.5">Inspected, deduplicated, and partition-isolated remote sensing benchmark datasets.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for d in datasets %}
+        <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col justify-between brutal-card-hover">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold {% if d.leakage_verified %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-amber-50 text-amber-800 border border-amber-200{% endif %}">
+                        {% if d.leakage_verified %}LEAKAGE VERIFIED{% else %}PENDING{% endif %}
+                    </span>
+                    <span class="text-xs font-mono font-bold text-zinc-900">{{ d.num_classes }} Classes</span>
+                </div>
+                <h3 class="text-lg font-bold text-zinc-950 capitalize mb-1">{{ d.dataset_name.replace('_', ' ') }}</h3>
+                <p class="text-[11px] text-zinc-500 mb-4 font-mono truncate">Dir: {{ d.images_dir }}</p>
+
+                <div class="space-y-2 text-xs text-zinc-600 border-t border-zinc-100 pt-3 font-mono">
+                    <div class="flex justify-between"><span>Total Valid Images:</span> <strong class="text-zinc-950">{{ d.valid_images }}</strong></div>
+                    <div class="flex justify-between"><span>Corrupted Files:</span> <span class="text-zinc-700">{{ d.corrupted_images }}</span></div>
+                    <div class="flex justify-between"><span>Exact Duplicates:</span> <span class="text-zinc-700">{{ d.exact_duplicate_groups }} groups</span></div>
+                    <div class="flex justify-between"><span>Perceptual Duplicates:</span> <span class="text-zinc-700">{{ d.perceptual_duplicate_pairs }} pairs</span></div>
+                    <div class="flex justify-between"><span>Train / Val / Test:</span> <strong class="text-emerald-800">{{ d.split_counts.train }} / {{ d.split_counts.val }} / {{ d.split_counts.test }}</strong></div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-zinc-100 flex items-center justify-between">
+                <a href="/datasets/{{ d.dataset_name }}" class="text-xs font-bold text-zinc-950 hover:text-emerald-700 flex items-center gap-1 font-mono transition-colors">
+                    <span>Inspect Manifests &amp; Classes</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+====================================================
+AEROVISION AI - DATASET VALIDATION REPORT
+====================================================
+Dataset Name:         uc_merced
+Source Directory:     C:\Users\sunhi\Desktop\Aerial\datasets\uc_merced\UCMerced_LandUse\Images
+Total Images Found:   2100
+Valid Images:         2100
+Corrupted Images:     0
+Number of Classes:    21
+Exact Duplicates:     0 groups
+Perceptual Duplicates:14 pairs
+
+SPLIT PARTITIONING (Seed: 42)
+  Train:      1470 (70.0%)
+  Validation: 315 (15.0%)
+  Test:       315 (15.0%)
+  Leakage Check: PASSED (Zero Overlap)
+
+CLASS BREAKDOWN:
+  [00] agricultural             : Total=100  Train=70   Val=15   Test=15  
+  [01] airplane                 : Total=100  Train=70   Val=15   Test=15  
+  [02] baseballdiamond          : Total=100  Train=70   Val=15   Test=15  
+  [03] beach                    : Total=100  Train=70   Val=15   Test=15  
+  [04] buildings                : Total=100  Train=70   Val=15   Test=15  
+  [05] chaparral                : Total=100  Train=70   Val=15   Test=15  
+  [06] denseresidential         : Total=100  Train=70   Val=15   Test=15  
+  [07] forest                   : Total=100  Train=70   Val=15   Test=15  
+  [08] freeway                  : Total=100  Train=70   Val=15   Test=15  
+  [09] golfcourse               : Total=100  Train=70   Val=15   Test=15  
+  [10] harbor                   : Total=100  Train=70   Val=15   Test=15  
+  [11] intersection             : Total=100  Train=70   Val=15   Test=15  
+  [12] mediumresidential        : Total=100  Train=70   Val=15   Test=15  
+  [13] mobilehomepark           : Total=100  Train=70   Val=15   Test=15  
+  [14] overpass                 : Total=100  Train=70   Val=15   Test=15  
+  [15] parkinglot               : Total=100  Train=70   Val=15   Test=15  
+  [16] river                    : Total=100  Train=70   Val=15   Test=15  
+  [17] runway                   : Total=100  Train=70   Val=15   Test=15  
+  [18] sparseresidential        : Total=100  Train=70   Val=15   Test=15  
+  [19] storagetanks             : Total=100  Train=70   Val=15   Test=15  
+  [20] tenniscourt              : Total=100  Train=70   Val=15   Test=15  
+====================================================

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Publications &amp; Artifact Reports — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-10 max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-zinc-200 gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5 font-mono text-xs">
+                <span class="text-zinc-500 font-bold uppercase tracking-wider">Research Deliverables</span>
+                <span class="text-zinc-300">•</span>
+                <span class="text-zinc-500">ReportLab PDF &amp; CSV Exports</span>
+            </div>
+            <h1 class="text-3xl font-extrabold text-zinc-950">Publications &amp; Artifact Reports</h1>
+            <p class="text-xs sm:text-sm text-zinc-600 mt-1">Export executive PDF research summaries, multi-model comparison datasets, per-class evaluations, and data quality audits.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            {% if experiments and experiments|length > 0 %}
+            <a href="/reports/experiments/{{ experiments[0].experiment_id }}.pdf" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl brutal-btn-primary text-xs font-bold font-mono shadow-sm hover:scale-[1.01] transition-all">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>Download Research PDF</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Overview Stats Banner in Clean Light Theme -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-8 font-mono">
+        <div class="p-5 rounded-xl bg-white border border-zinc-200 shadow-sm">
+            <span class="text-[11px] text-zinc-500 uppercase font-bold block">Available Experiments</span>
+            <div class="text-2xl font-extrabold text-zinc-950 mt-1">{{ experiments|length }}</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Full benchmark runs</p>
+        </div>
+        <div class="p-5 rounded-xl bg-white border border-zinc-200 shadow-sm">
+            <span class="text-[11px] text-zinc-500 uppercase font-bold block">Publication PDF Reports</span>
+            <div class="text-2xl font-extrabold text-zinc-950 mt-1">{{ experiments|length }} Available</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Dynamic ReportLab engine</p>
+        </div>
+        <div class="p-5 rounded-xl bg-white border border-zinc-200 shadow-sm">
+            <span class="text-[11px] text-zinc-500 uppercase font-bold block">Dataset Manifest Audits</span>
+            <div class="text-2xl font-extrabold text-emerald-800 mt-1">{{ datasets|length }} Verified</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Leakage &amp; integrity audits</p>
+        </div>
+        <div class="p-5 rounded-xl bg-white border border-zinc-200 shadow-sm">
+            <span class="text-[11px] text-zinc-500 uppercase font-bold block">Export Coverage</span>
+            <div class="text-2xl font-extrabold text-zinc-950 mt-1">PDF • CSV • JSON</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Traceable benchmark data</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Executive PDF Reports -->
+    <div class="mb-12">
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-zinc-950 flex items-center gap-2 font-mono uppercase tracking-wide">
+                <i data-lucide="file-text" class="w-4 h-4 text-zinc-800"></i>
+                <span>Executive Research Benchmark PDF Reports</span>
+            </h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Multi-page publication reports containing methodology, model rankings, calibration curves, confusion matrices, and edge deployment screening.</p>
+        </div>
+
+        <div class="space-y-4">
+            {% for exp in experiments %}
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm brutal-card-hover">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 font-mono">
+                            <span class="text-xs px-2 py-0.5 rounded bg-zinc-100 text-zinc-900 border border-zinc-300 font-bold">{{ exp.experiment_id }}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">{{ exp.status }}</span>
+                            <span class="text-xs text-zinc-400">Recorded: {{ exp.created_at }}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-zinc-950">
+                            AeroVision Benchmark Evaluation — <span class="capitalize text-zinc-900">{{ exp.dataset_display }} Dataset</span>
+                        </h3>
+                        <p class="text-xs text-zinc-600 max-w-3xl leading-relaxed">
+                            Includes complete comparative analysis between ResNet50, VGG16, and EfficientNet-B0 on held-out test split ({{ exp.completed_models }}/{{ exp.total_models }} models completed).
+                            {% if exp.best_model and exp.best_model.best_classification_model %}
+                            Top classification candidate: <strong class="text-emerald-800 font-mono">{{ exp.best_model.best_classification_model.architecture }}</strong> ({{ "%.2f"|format(exp.best_model.best_classification_model.accuracy * 100) }}% Accuracy, {{ "%.2f"|format(exp.best_model.best_classification_model.macro_f1 * 100) }}% Macro F1).
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 font-mono">
+                        <a href="/reports/experiments/{{ exp.experiment_id }}.pdf" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg brutal-btn-primary text-xs font-bold transition-all shadow-sm">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download Research PDF</span>
+                        </a>
+                        <a href="/experiments/{{ exp.experiment_id }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg brutal-btn-secondary text-xs font-bold transition-all">
+                            <span>Interactive Details</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Attached Comparison Exports -->
+                <div class="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center gap-4 text-xs font-mono">
+                    <span class="text-zinc-500 font-bold uppercase text-[11px]">Export Formats:</span>
+                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/comparison/all_models_comparison.csv" class="inline-flex items-center gap-1 text-zinc-700 hover:text-black font-semibold">
+                        <i data-lucide="table" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        <span>all_models_comparison.csv</span>
+                    </a>
+                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/comparison/all_models_comparison.json" class="inline-flex items-center gap-1 text-zinc-700 hover:text-black font-semibold">
+                        <i data-lucide="code" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        <span>all_models_comparison.json</span>
+                    </a>
+                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/comparison/all_models_comparison.txt" class="inline-flex items-center gap-1 text-zinc-700 hover:text-black font-semibold">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        <span>all_models_comparison.txt (ASCII Table)</span>
+                    </a>
+                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/comparison/best_model_summary.json" class="inline-flex items-center gap-1 text-zinc-700 hover:text-black font-semibold">
+                        <i data-lucide="award" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        <span>best_model_summary.json</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="p-8 rounded-2xl bg-zinc-50 border border-zinc-200 text-center text-zinc-500 font-mono">
+                No experiment benchmark runs have been saved to disk yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Section 2: Per-Model Evaluation Deliverables Table -->
+    <div class="mb-12">
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-zinc-950 flex items-center gap-2 font-mono uppercase tracking-wide">
+                <i data-lucide="database" class="w-4 h-4 text-zinc-800"></i>
+                <span>Per-Architecture Evaluation Artifacts &amp; Weights</span>
+            </h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Granular classification reports, confusion matrix tables, training histories, and neural weights for reproducible replication.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-zinc-200 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-600 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-3">Dataset / Experiment</th>
+                            <th class="p-3">Architecture</th>
+                            <th class="p-3">Test Accuracy</th>
+                            <th class="p-3">Macro F1</th>
+                            <th class="p-3">Classification Report</th>
+                            <th class="p-3">Confusion Matrix</th>
+                            <th class="p-3">Training History</th>
+                            <th class="p-3">Model Weights</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                        {% for exp in experiments %}
+                            {% for m in exp.models %}
+                            <tr class="hover:bg-zinc-50 transition-colors">
+                                <td class="p-3">
+                                    <div class="font-bold text-zinc-950 capitalize">{{ exp.dataset_display }}</div>
+                                    <div class="text-[10px] text-zinc-400">{{ exp.experiment_id }}</div>
+                                </td>
+                                <td class="p-3 font-bold text-zinc-950 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full {% if m.architecture == 'EfficientNet-B0' %}bg-emerald-600{% elif m.architecture == 'ResNet50' %}bg-blue-600{% else %}bg-amber-600{% endif %}"></span>
+                                    {{ m.architecture }}
+                                </td>
+                                <td class="p-3 font-bold text-zinc-950">{% if m.accuracy %}{{ "%.2f"|format(m.accuracy * 100) }}%{% else %}N/A{% endif %}</td>
+                                <td class="p-3 font-bold text-emerald-800">{% if m.macro_f1 %}{{ "%.2f"|format(m.macro_f1 * 100) }}%{% else %}N/A{% endif %}</td>
+                                <td class="p-3">
+                                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/{{ m.architecture }}/classification_report.csv" class="text-zinc-900 font-bold hover:underline">CSV</a> /
+                                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/{{ m.architecture }}/classification_report.txt" class="text-zinc-500 hover:underline">TXT</a>
+                                </td>
+                                <td class="p-3">
+                                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/{{ m.architecture }}/confusion_matrix.csv" class="text-zinc-900 font-bold hover:underline">
+                                        matrix.csv
+                                    </a>
+                                </td>
+                                <td class="p-3">
+                                    <a href="/artifacts/metrics/{{ exp.dataset_name }}/{{ exp.experiment_id }}/{{ m.architecture }}/training_history.csv" class="text-zinc-900 font-bold hover:underline">
+                                        history.csv
+                                    </a>
+                                </td>
+                                <td class="p-3">
+                                    <a href="/artifacts/models/{{ exp.dataset_name }}/{{ exp.experiment_id }}/{{ m.architecture }}/best_model.pth" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 font-bold text-[10px] transition-all">
+                                        <i data-lucide="download" class="w-3 h-3 text-zinc-700"></i>
+                                        <span>best_model.pth</span>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="p-6 text-center text-zinc-500">No model evaluation deliverables found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Dataset Quality & Manifest Audit Reports -->
+    <div class="mb-12">
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-zinc-950 flex items-center gap-2 font-mono uppercase tracking-wide">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+                <span>Dataset Quality Audits &amp; Partition Manifests</span>
+            </h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Automated validation summaries, duplicate cluster screening, and reproducible data split manifests.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {% for d in datasets %}
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 shadow-sm font-mono text-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
+                        Validated Split Manifest
+                    </span>
+                    <span class="text-xs text-zinc-500 font-bold">{{ d.total_images }} Images • {{ d.num_classes }} Classes</span>
+                </div>
+                <h3 class="text-base font-bold text-zinc-950 capitalize font-sans">{{ d.dataset_name.replace('_', ' ') }}</h3>
+                <p class="text-xs text-zinc-600 mt-1 mb-4 font-sans leading-relaxed">
+                    Split Ratio: <strong class="text-zinc-900 font-mono">{% if d.split_ratios %}{{ (d.split_ratios.train * 100)|int }}% Train / {{ (d.split_ratios.val * 100)|int }}% Val / {{ (d.split_ratios.test * 100)|int }}% Test{% else %}Standard Split{% endif %}</strong>.
+                    Exact MD5 and perceptual dHash integrity verified with zero partition leakage.
+                </p>
+
+                <div class="space-y-2 border-t border-zinc-100 pt-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">Data Quality Audit:</span>
+                        <a href="/artifacts/datasets/manifests/{{ d.dataset_name }}/data_quality_report.txt" class="text-zinc-900 font-bold hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="file-text" class="w-3 h-3 text-zinc-500"></i>
+                            <span>data_quality_report.txt</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">Train Manifest ({% if d.split_counts %}{{ d.split_counts.train }}{% endif %} imgs):</span>
+                        <a href="/artifacts/datasets/manifests/{{ d.dataset_name }}/train_manifest.csv" class="text-zinc-900 font-bold hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="download" class="w-3 h-3 text-zinc-500"></i>
+                            <span>train_manifest.csv</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">Val Manifest ({% if d.split_counts %}{{ d.split_counts.val }}{% endif %} imgs):</span>
+                        <a href="/artifacts/datasets/manifests/{{ d.dataset_name }}/val_manifest.csv" class="text-zinc-900 font-bold hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="download" class="w-3 h-3 text-zinc-500"></i>
+                            <span>val_manifest.csv</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">Test Manifest ({% if d.split_counts %}{{ d.split_counts.test }}{% endif %} imgs):</span>
+                        <a href="/artifacts/datasets/manifests/{{ d.dataset_name }}/test_manifest.csv" class="text-zinc-900 font-bold hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="download" class="w-3 h-3 text-zinc-500"></i>
+                            <span>test_manifest.csv</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-zinc-500">Class Label Index:</span>
+                        <a href="/artifacts/datasets/manifests/{{ d.dataset_name }}/classes.json" class="text-zinc-900 font-bold hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="code" class="w-3 h-3 text-zinc-500"></i>
+                            <span>classes.json</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-2 p-8 rounded-2xl bg-zinc-50 border border-zinc-200 text-center text-zinc-500 font-mono">
+                No dataset manifests detected.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "architecture": "VGG16",
+  "dataset": "uc_merced",
+  "experiment_id": "EXP_20261107_234810",
+  "epochs": 20,
+  "batch_size": 32,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "early_stopping_patience": 5,
+  "seed": 42,
+  "num_classes": 21,
+  "device": "cuda:0",
+  "optimizer": "Adam",
+  "loss": "CrossEntropyLoss",
+  "head_dropout": 0.4
+}

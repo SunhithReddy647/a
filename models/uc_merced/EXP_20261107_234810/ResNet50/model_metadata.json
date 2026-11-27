@@ -1,0 +1,20 @@
+{
+  "architecture": "ResNet50",
+  "dataset_name": "uc_merced",
+  "experiment_id": "EXP_20261107_234810",
+  "num_classes": 21,
+  "device": "cuda:0",
+  "best_epoch": 16,
+  "best_val_loss": 0.0164,
+  "best_val_accuracy": 0.9937,
+  "total_duration_sec": 433.01,
+  "parameters": {
+    "total": 23551061,
+    "trainable": 23551061,
+    "non_trainable": 0
+  },
+  "file_size_mb": 90.15,
+  "sha256": "2796862c75c6878c552a59f20495c846ee3c1eeec2c4a23e6275ebb3af09cf20",
+  "pytorch_version": "2.6.0+cu124",
+  "status": "COMPLETED"
+}

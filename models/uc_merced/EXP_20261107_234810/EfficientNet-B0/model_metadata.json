@@ -1,0 +1,20 @@
+{
+  "architecture": "EfficientNet-B0",
+  "dataset_name": "uc_merced",
+  "experiment_id": "EXP_20261107_234810",
+  "num_classes": 21,
+  "device": "cuda:0",
+  "best_epoch": 19,
+  "best_val_loss": 0.0203,
+  "best_val_accuracy": 0.9905,
+  "total_duration_sec": 320.99,
+  "parameters": {
+    "total": 4034449,
+    "trainable": 4034449,
+    "non_trainable": 0
+  },
+  "file_size_mb": 15.68,
+  "sha256": "dfd5f0f065e60306095a1b3059936d58fa7d5afd6f2d0df4e729d6fbea279b4d",
+  "pytorch_version": "2.6.0+cu124",
+  "status": "COMPLETED"
+}

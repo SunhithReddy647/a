@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Model Weights &amp; Library — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-12 sm:py-16 max-w-7xl mx-auto space-y-10">
+
+    <!-- ═══ HEADER ══════════════════════════════════════════════════════════ -->
+    <div class="border-b border-zinc-100 pb-8 max-w-3xl">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 mb-2">
+            Trained Artifacts · Neural Weights Registry
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">Model Weights &amp; Checkpoints Registry</h1>
+        <p class="text-sm text-zinc-500 mt-2 leading-relaxed">
+            Direct access to verified neural network weights, evaluation checkpoints, and computational parameter metadata.
+        </p>
+    </div>
+
+    <!-- ═══ MODEL CARDS GRID ═════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for m in models %}
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border {% if m.architecture == 'EfficientNet-B0' %}border-2 border-emerald-400/80 ring-1 ring-emerald-200/50{% else %}border-zinc-200{% endif %} shadow-sm flex flex-col justify-between relative space-y-6">
+
+            {% if m.architecture == 'EfficientNet-B0' %}
+            <div class="absolute -top-3 right-6 px-2.5 py-0.5 bg-emerald-700 text-white text-[10px] font-mono font-bold rounded-full uppercase tracking-wider">
+                Recommended Flight Candidate
+            </div>
+            {% endif %}
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between font-mono">
+                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full {% if m.verified %}bg-emerald-50 text-emerald-800 border border-emerald-200{% else %}bg-zinc-100 text-zinc-600{% endif %}">
+                        {% if m.verified %}VERIFIED CHECKPOINT{% else %}UNVERIFIED{% endif %}
+                    </span>
+                    <span class="text-xs text-zinc-500 font-bold font-mono">{{ m.size_mb }} MB</span>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-zinc-950 tracking-tight">{{ m.architecture }}</h3>
+                    <p class="text-xs text-zinc-400 font-mono mt-1">Dataset: <strong class="text-zinc-700 font-semibold">{{ m.dataset_display }}</strong></p>
+                </div>
+
+                <div class="space-y-2 text-xs text-zinc-600 border-t border-zinc-100 pt-4 font-mono">
+                    <div class="flex justify-between"><span class="text-zinc-400">Experiment ID</span> <span class="text-zinc-900 font-semibold">{{ m.experiment_id }}</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Best Epoch</span> <span class="text-zinc-900 font-medium">Epoch {{ m.best_epoch }}</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Test Accuracy</span> <strong class="text-zinc-950">{% if m.accuracy %}{{ "%.2f"|format(m.accuracy * 100) }}%{% else %}N/A{% endif %}</strong></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Macro F1</span> <strong class="text-emerald-700">{% if m.macro_f1 %}{{ "%.2f"|format(m.macro_f1 * 100) }}%{% else %}N/A{% endif %}</strong></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Mean Latency</span> <span class="text-zinc-800">{% if m.latency_ms %}{{ m.latency_ms }} ms{% else %}N/A{% endif %}</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Throughput</span> <strong class="text-zinc-950">{% if m.throughput_fps %}{{ m.throughput_fps }} FPS{% else %}N/A{% endif %}</strong></div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-zinc-100 flex items-center justify-between font-mono gap-3">
+                <a href="{{ m.weights_path }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl brutal-btn-primary text-xs font-bold shadow-sm transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download best_model.pth</span>
+                </a>
+                <a href="/classify?dataset={{ m.dataset }}&architecture={{ m.architecture }}&experiment_id={{ m.experiment_id }}" class="text-xs font-bold text-zinc-600 hover:text-zinc-950 flex items-center gap-1 transition-colors">
+                    <span>Inference</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-3 p-16 rounded-3xl bg-zinc-50 border border-dashed border-zinc-200 text-center text-zinc-500 font-mono">
+            No trained models found in library.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

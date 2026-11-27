@@ -1,0 +1,26 @@
+{
+  "dataset_name": "uc_merced",
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "random_seed": 42,
+  "verification_result": {
+    "verified": true,
+    "path_leakage": {
+      "train_val": [],
+      "train_test": [],
+      "val_test": []
+    },
+    "md5_leakage": {
+      "train_val": [],
+      "train_test": [],
+      "val_test": []
+    },
+    "train_count": 1470,
+    "val_count": 315,
+    "test_count": 315,
+    "total_count": 2100
+  }
+}

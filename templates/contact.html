@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Contact &amp; Enquiries — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-14 sm:py-20 max-w-7xl mx-auto">
+
+    <!-- ═══ PAGE HEADER ══════════════════════════════════════════════════════ -->
+    <div class="max-w-2xl mb-12">
+        <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400">Collaboration &amp; Enquiries</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 mt-2 mb-3">Connect with the Research Team</h1>
+        <p class="text-sm text-zinc-500 leading-relaxed">
+            For questions about dataset protocols, custom UAV field evaluations, edge deployment profiling, or academic collaboration.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- ── Enquiry Form ───────────────────────────────────────────────── -->
+        <div class="lg:col-span-7">
+            <div class="p-8 rounded-2xl bg-white border border-zinc-200">
+                <h2 class="text-sm font-bold text-zinc-950 mb-6 flex items-center gap-2 font-mono uppercase tracking-widest">
+                    <i data-lucide="mail" class="w-4 h-4 text-zinc-500"></i>
+                    Submit Research Enquiry
+                </h2>
+
+                <form method="POST" action="/contact" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-widest mb-2">Full Name *</label>
+                            <input type="text" name="name" required placeholder="Dr. Jane Smith"
+                                class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-zinc-950 transition-colors placeholder:text-zinc-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-widest mb-2">Email Address *</label>
+                            <input type="email" name="email" required placeholder="j.smith@university.edu"
+                                class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-zinc-950 transition-colors placeholder:text-zinc-300">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-widest mb-2">Subject</label>
+                        <input type="text" name="subject" placeholder="e.g. Precision Agriculture Sweep Verification"
+                            class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-zinc-950 transition-colors placeholder:text-zinc-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-widest mb-2">Enquiry Details *</label>
+                        <textarea name="message" rows="5" required placeholder="Describe your UAV mission research inquiry, data collaboration proposal, or evaluation request..."
+                            class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 text-sm text-zinc-900 focus:outline-none focus:border-zinc-950 transition-colors placeholder:text-zinc-300 resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl font-bold brutal-btn-primary text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Submit Research Enquiry
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── Sidebar Info ───────────────────────────────────────────────── -->
+        <div class="lg:col-span-5 space-y-5">
+            <!-- Project info -->
+            <div class="p-6 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-950">AeroVision — Project Affiliation</span>
+                <p class="text-xs text-zinc-500 leading-relaxed">
+                    Final-year research project evaluating deep learning architectures for automated UAV aerial image classification. Designed for integration with edge compute platforms, GIS cadastre software, and drone flight planners.
+                </p>
+
+                <div class="space-y-3 pt-3 border-t border-zinc-200">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center shrink-0">
+                            <i data-lucide="mail" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-zinc-900 block">Research Contact</span>
+                            <span class="text-zinc-400 font-mono text-[11px]">aerovision@research.edu</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center shrink-0">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-zinc-900 block">Technology Stack</span>
+                            <span class="text-zinc-400 font-mono text-[11px]">PyTorch · Flask · ReportLab</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center shrink-0">
+                            <i data-lucide="database" class="w-3.5 h-3.5 text-zinc-500"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-zinc-900 block">Datasets Evaluated</span>
+                            <span class="text-zinc-400 font-mono text-[11px]">UC Merced · NWPU-RESISC45 · AID</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="p-6 rounded-2xl bg-white border border-zinc-200 space-y-4">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-950">Frequently Asked</span>
+                <div class="space-y-4 text-xs text-zinc-500">
+                    <div>
+                        <p class="font-bold text-zinc-800 mb-1">How do I test my own drone imagery?</p>
+                        <p class="leading-relaxed">Upload images in the Classification Studio, or place class-named folders under <code class="bg-zinc-100 px-1 py-0.5 rounded text-zinc-700">datasets/</code> for batch processing.</p>
+                    </div>
+                    <div class="border-t border-zinc-100 pt-4">
+                        <p class="font-bold text-zinc-800 mb-1">Are benchmark scores guaranteed on flying drones?</p>
+                        <p class="leading-relaxed">No. Standard benchmarks validate algorithmic capabilities under controlled conditions; real UAV performance requires testing on representative flight captures.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

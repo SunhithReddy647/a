@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Pipeline Execution Steps — AeroVision{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-14 sm:py-20 max-w-7xl mx-auto space-y-12">
+
+    <!-- ═══ PAGE HEADER ══════════════════════════════════════════════════════ -->
+    <div class="max-w-3xl">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-widest text-zinc-400 mb-2">
+            Deterministic Pipeline Architecture · Workflow Agent Activity Center
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">Pipeline Execution Steps</h1>
+        <p class="text-sm text-zinc-500 mt-2 leading-relaxed">
+            Six modular, deterministic Python execution steps coordinate the complete machine learning lifecycle — from raw dataset ingestion and reproducible splitting through transfer learning, test evaluation, comparison, and report compilation.
+        </p>
+    </div>
+
+    <!-- ═══ HORIZONTAL PIPELINE STEP FLOW ════════════════════════════════════ -->
+    <div class="p-6 sm:p-7 rounded-2xl bg-zinc-50 border border-zinc-200 overflow-x-auto shadow-sm">
+        <div class="flex items-center gap-0 min-w-max text-xs font-mono">
+            {% set pipeline_steps = [
+                ('database', 'Dataset Ingestion', 'Step 01'),
+                ('scissors', 'Preprocessing & Split', 'Step 02'),
+                ('zap', 'Model Training', 'Step 03'),
+                ('bar-chart-3', 'Test Evaluation', 'Step 04'),
+                ('award', 'Model Ranking', 'Step 05'),
+                ('file-text', 'Report Export', 'Step 06')
+            ] %}
+            {% for icon, label, step_num in pipeline_steps %}
+            <div class="flex items-center gap-0">
+                <div class="flex flex-col items-center gap-2 px-5 py-2">
+                    <div class="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center shadow-sm">
+                        <i data-lucide="{{ icon }}" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <span class="text-[11px] text-zinc-900 font-bold">{{ label }}</span>
+                    <span class="text-[9px] text-zinc-400 font-bold uppercase tracking-wider">{{ step_num }}</span>
+                </div>
+                {% if not loop.last %}
+                <div class="w-10 h-px bg-zinc-300 mx-1 relative">
+                    <div class="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-zinc-400"></div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ═══ 6 PIPELINE EXECUTION STEP CARDS ══════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Step 1 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 01</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="database" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 1: Dataset Intelligence</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Dataset Intelligence Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Validates image integrity, detects corrupt files, balances class counts, and identifies duplicates using MD5 checksums and perceptual dHash fingerprinting.
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Execution Mode</span><strong class="text-zinc-900">Deterministic Python</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">UC Merced Scan</span><strong class="text-emerald-700">2,100 Valid / 0 Corrupted</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">NWPU Scan</span><strong class="text-emerald-700">31,500 Valid / 0 Corrupted</strong></div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 02</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="scissors" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 2: Preprocessing &amp; Splitting</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Preprocessing & Splitting Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Generates reproducible stratified splits (70/15/15), clusters duplicate groups to prevent data leakage, and standardises dimensions to 224×224 px.
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Input Resolution</span><strong class="text-zinc-900">224 × 224 px</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Leakage Protocol</span><strong class="text-emerald-700">Zero Leakage Verified</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Random Seed</span><strong class="text-zinc-900">42</strong></div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 03</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="zap" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 3: Model Training &amp; Checkpoints</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Model Training & Checkpoint Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Orchestrates sequential GPU transfer learning runs with CUDA memory clearance, Adam optimisation, ReduceLROnPlateau scheduling, and best checkpoint saving.
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Mixed Precision</span><strong class="text-zinc-900">PyTorch FP16 AMP</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Scheduling</span><strong class="text-zinc-900">ReduceLROnPlateau</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Checkpoints</span><strong class="text-emerald-700">3 Saved (.pth)</strong></div>
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 04</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 4: Evaluation &amp; Metrics</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Evaluation & Metrics Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Evaluates trained models strictly on held-out test splits, compiling per-class precision/recall, confusion matrices, and expected calibration error (ECE).
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Evaluation Split</span><strong class="text-zinc-900">Held-Out Test Set</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Calibration Bins</span><strong class="text-zinc-900">10 Bins (ECE)</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Top Test Accuracy</span><strong class="text-emerald-700">98.41%</strong></div>
+            </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 05</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="award" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 5: Model Ranking &amp; Selection</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Comparison & Ranking Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Aggregates comparative metrics into benchmark tables, applies Pareto optimization rules (PRD §13.3), and identifies the optimal edge flight candidate.
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Accuracy Leader</span><strong class="text-zinc-900">EfficientNet-B0 / ResNet50</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Flight Candidate</span><strong class="text-emerald-700">EfficientNet-B0</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Visual Comparison</span><strong class="text-zinc-700">comparison_radar.png</strong></div>
+            </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between shadow-sm space-y-5">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">Step 06</span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle" class="w-2.5 h-2.5"></i> VERIFIED
+                    </span>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="file-text" class="w-4 h-4 text-zinc-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-950">Step 6: Report Generation &amp; Export</h3>
+                        <span class="text-[10px] font-mono text-zinc-400 block mt-0.5">Report & Export Agent</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed pt-1">
+                    Compiles all benchmark metrics, calibration charts, and experiment records into formal ReportLab PDF reports and exportable CSV dataset tables.
+                </p>
+            </div>
+            <div class="border-t border-zinc-100 pt-4 space-y-2 text-xs font-mono">
+                <div class="flex justify-between"><span class="text-zinc-400">Report Engine</span><strong class="text-zinc-900">Python ReportLab</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Export Formats</span><strong class="text-zinc-900">PDF · CSV · JSON · TXT</strong></div>
+                <div class="flex justify-between"><span class="text-zinc-400">Publication PDF</span><strong class="text-emerald-700">Generated (145 KB)</strong></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

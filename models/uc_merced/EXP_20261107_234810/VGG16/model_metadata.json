@@ -1,0 +1,20 @@
+{
+  "architecture": "VGG16",
+  "dataset_name": "uc_merced",
+  "experiment_id": "EXP_20261107_234810",
+  "num_classes": 21,
+  "device": "cuda:0",
+  "best_epoch": 11,
+  "best_val_loss": 0.0549,
+  "best_val_accuracy": 0.9841,
+  "total_duration_sec": 3219.25,
+  "parameters": {
+    "total": 134346581,
+    "trainable": 134346581,
+    "non_trainable": 0
+  },
+  "file_size_mb": 512.5,
+  "sha256": "701d99f300939a8ad0f02cdf7e4313fd7c70ccb8231c9d722322fb84fb8d6e8c",
+  "pytorch_version": "2.6.0+cu124",
+  "status": "COMPLETED"
+}

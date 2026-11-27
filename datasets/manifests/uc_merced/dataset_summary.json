@@ -1,0 +1,45 @@
+{
+  "dataset_name": "uc_merced",
+  "images_dir": "C:\\Users\\sunhi\\Desktop\\Aerial\\datasets\\uc_merced\\UCMerced_LandUse\\Images",
+  "num_classes": 21,
+  "classes": [
+    "agricultural",
+    "airplane",
+    "baseballdiamond",
+    "beach",
+    "buildings",
+    "chaparral",
+    "denseresidential",
+    "forest",
+    "freeway",
+    "golfcourse",
+    "harbor",
+    "intersection",
+    "mediumresidential",
+    "mobilehomepark",
+    "overpass",
+    "parkinglot",
+    "river",
+    "runway",
+    "sparseresidential",
+    "storagetanks",
+    "tenniscourt"
+  ],
+  "total_images": 2100,
+  "valid_images": 2100,
+  "corrupted_images": 0,
+  "exact_duplicate_groups": 0,
+  "perceptual_duplicate_pairs": 14,
+  "split_counts": {
+    "train": 1470,
+    "val": 315,
+    "test": 315
+  },
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "leakage_verified": true,
+  "random_seed": 42
+}

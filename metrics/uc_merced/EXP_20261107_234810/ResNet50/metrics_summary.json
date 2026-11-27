@@ -1,0 +1,23 @@
+{
+  "architecture": "ResNet50",
+  "dataset": "uc_merced",
+  "experiment_id": "EXP_20261107_234810",
+  "evaluation_split": "TEST",
+  "accuracy": 0.9841269841269841,
+  "macro_precision": 0.985044017607043,
+  "macro_recall": 0.9841269841269842,
+  "macro_f1": 0.9839821078598292,
+  "weighted_precision": 0.985044017607043,
+  "weighted_recall": 0.9841269841269841,
+  "weighted_f1": 0.9839821078598291,
+  "total_test_samples": 315,
+  "correct_predictions": 310,
+  "incorrect_predictions": 5,
+  "low_confidence_predictions": 2,
+  "ece": 0.008742549589702076,
+  "inference_mean_latency_ms": 6.98,
+  "inference_p95_latency_ms": 8.05,
+  "inference_throughput_fps": 143.3,
+  "model_size_mb": 90.15,
+  "deployment_verdict": "Real-Time (>= 25 FPS)"
+}

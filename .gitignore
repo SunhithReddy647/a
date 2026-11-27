@@ -1,0 +1,43 @@
+# Python cache & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Large model checkpoints (>100MB strictly rejected by GitHub)
+*.pth
+*.pt
+*.bin
+*.onnx
+*.tar.gz
+
+# Include the lightweight 15MB EfficientNet-B0 model so platform works out-of-the-box
+!models/uc_merced/EXP_20261107_234810/EfficientNet-B0/best_model.pth
+
+# Raw image datasets (several gigabytes of thousands of image files)
+NWPU-RESISC45/
+datasets/uc_merced/UCMerced_LandUse/
+datasets/nwpu_resisc45/
+
+# Keep dataset manifests (stratified split definitions, leakage hashes, class indexes)
+!datasets/manifests/**
+
+# Uploads and temporary cache
+static/uploads/*
+!static/uploads/.gitkeep
+storage/*.db-journal
+
+# Operating system & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+{
+  "selection_rule": "Rank eligible verified models by highest Macro F1-Score; secondary efficiency criteria for edge deployment candidate.",
+  "best_classification_model": {
+    "architecture": "EfficientNet-B0",
+    "macro_f1": 0.9839991020509057,
+    "accuracy": 0.9841269841269841,
+    "reason": "Achieved highest Macro F1-score (98.40%) on held-out test data."
+  },
+  "best_deployment_candidate": {
+    "architecture": "EfficientNet-B0",
+    "throughput_fps": 109.65,
+    "model_size_mb": 15.68,
+    "reason": "Optimized throughput (109.7 FPS) relative to storage footprint (15.7 MB)."
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "architecture": "ResNet50",
+    "status": "COMPLETED",
+    "accuracy": 0.9841269841269841,
+    "macro_precision": 0.985044017607043,
+    "macro_recall": 0.9841269841269842,
+    "macro_f1": 0.9839821078598292,
+    "weighted_f1": 0.9839821078598291,
+    "training_time_sec": 433.01,
+    "mean_latency_ms": 6.98,
+    "p95_latency_ms": 8.05,
+    "throughput_fps": 143.3,
+    "model_size_mb": 90.15,
+    "verified": true
+  },
+  {
+    "architecture": "VGG16",
+    "status": "COMPLETED",
+    "accuracy": 0.9777777777777777,
+    "macro_precision": 0.9798669467787116,
+    "macro_recall": 0.9777777777777779,
+    "macro_f1": 0.9777104946539238,
+    "weighted_f1": 0.9777104946539238,
+    "training_time_sec": 3219.25,
+    "mean_latency_ms": 98.6,
+    "p95_latency_ms": 99.44,
+    "throughput_fps": 10.14,
+    "model_size_mb": 512.5,
+    "verified": true
+  },
+  {
+    "architecture": "EfficientNet-B0",
+    "status": "COMPLETED",
+    "accuracy": 0.9841269841269841,
+    "macro_precision": 0.9847222222222223,
+    "macro_recall": 0.9841269841269842,
+    "macro_f1": 0.9839991020509057,
+    "weighted_f1": 0.9839991020509056,
+    "training_time_sec": 320.99,
+    "mean_latency_ms": 9.12,
+    "p95_latency_ms": 10.58,
+    "throughput_fps": 109.65,
+    "model_size_mb": 15.68,
+    "verified": true
+  }
+]

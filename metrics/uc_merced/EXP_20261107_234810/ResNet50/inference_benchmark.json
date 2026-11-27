@@ -1,0 +1,24 @@
+{
+  "architecture": "ResNet50",
+  "parameter_counts": {
+    "total": 23551061,
+    "trainable": 23551061,
+    "non_trainable": 0
+  },
+  "model_file_size_mb": 90.15,
+  "estimated_memory_mb": 225.38,
+  "benchmark": {
+    "device": "cuda:0",
+    "input_resolution": "224x224",
+    "warmup_runs": 15,
+    "measured_runs": 50,
+    "mean_latency_ms": 6.98,
+    "p95_latency_ms": 8.05,
+    "min_latency_ms": 6.6,
+    "max_latency_ms": 11.99,
+    "throughput_fps": 143.3
+  },
+  "deployment_verdict": "Real-Time (>= 25 FPS)",
+  "edge_uav_candidate": false,
+  "caveat": "Screening threshold measured on host platform; not an onboard UAV hardware certification."
+}

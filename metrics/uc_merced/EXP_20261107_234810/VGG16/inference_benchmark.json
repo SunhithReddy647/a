@@ -1,0 +1,24 @@
+{
+  "architecture": "VGG16",
+  "parameter_counts": {
+    "total": 134346581,
+    "trainable": 134346581,
+    "non_trainable": 0
+  },
+  "model_file_size_mb": 512.5,
+  "estimated_memory_mb": 1281.25,
+  "benchmark": {
+    "device": "cuda:0",
+    "input_resolution": "224x224",
+    "warmup_runs": 15,
+    "measured_runs": 50,
+    "mean_latency_ms": 98.6,
+    "p95_latency_ms": 99.44,
+    "min_latency_ms": 97.54,
+    "max_latency_ms": 99.8,
+    "throughput_fps": 10.14
+  },
+  "deployment_verdict": "Near-Real-Time (10-25 FPS)",
+  "edge_uav_candidate": false,
+  "caveat": "Screening threshold measured on host platform; not an onboard UAV hardware certification."
+}

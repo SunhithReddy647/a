@@ -1,0 +1,23 @@
+================================================================================
+AEROVISION AI - EXPERIMENT BENCHMARK COMPARISON
+Dataset: uc_merced | Experiment: EXP_20261107_234810
+================================================================================
+Metric                    ResNet50         VGG16            EfficientNet-B0 
+--------------------------------------------------------------------------------
+Status                    COMPLETED        COMPLETED        COMPLETED       
+Accuracy                  98.41%           97.78%           98.41%          
+Macro Precision           98.50%           97.99%           98.47%          
+Macro Recall              98.41%           97.78%           98.41%          
+Macro F1-Score            98.40%           97.77%           98.40%          
+Weighted F1-Score         98.40%           97.77%           98.40%          
+Training Time (s)         433.0            3219.2           321.0           
+Mean Latency (ms)         6.98             98.60            9.12            
+p95 Latency (ms)          8.05             99.44            10.58           
+Throughput (FPS)          143.3            10.1             109.7           
+Model Size (MB)           90.2             512.5            15.7            
+Checkpoint Verified       YES              YES              YES             
+================================================================================
+
+RECOMMENDED MODELS:
+  * Best Classification Model: EfficientNet-B0 (Macro F1: 98.40%, Acc: 98.41%)
+  * Best Edge/Deployment:     EfficientNet-B0 (FPS: 109.7, Size: 15.7 MB)

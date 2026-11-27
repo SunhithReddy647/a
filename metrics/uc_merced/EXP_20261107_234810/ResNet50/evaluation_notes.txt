@@ -1,0 +1,30 @@
+AEROVISION AI — MODEL EVALUATION
+Experiment: EXP_20261107_234810
+Dataset: uc_merced
+Architecture: ResNet50
+Evaluation split: TEST
+Status: COMPLETED
+
+ACCURACY
+Accuracy: 98.41%
+
+PRECISION / RECALL / F1
+Macro Precision: 98.50%
+Macro Recall: 98.41%
+Macro F1-score: 98.40%
+
+Weighted Precision: 98.50%
+Weighted Recall: 98.41%
+Weighted F1-score: 98.40%
+
+INFERENCE
+Mean Latency: 6.98 ms/image
+p95 Latency: 8.05 ms/image
+Throughput: 143.3 images/second
+
+MODEL
+Model File: models/uc_merced/EXP_20261107_234810/ResNet50/best_model.pth
+Model Size: 90.15 MB
+
+NOTE
+All values populated from the verified test evaluation run.

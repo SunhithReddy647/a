@@ -1,0 +1,24 @@
+{
+  "architecture": "EfficientNet-B0",
+  "parameter_counts": {
+    "total": 4034449,
+    "trainable": 4034449,
+    "non_trainable": 0
+  },
+  "model_file_size_mb": 15.68,
+  "estimated_memory_mb": 39.2,
+  "benchmark": {
+    "device": "cuda:0",
+    "input_resolution": "224x224",
+    "warmup_runs": 15,
+    "measured_runs": 50,
+    "mean_latency_ms": 9.12,
+    "p95_latency_ms": 10.58,
+    "min_latency_ms": 8.14,
+    "max_latency_ms": 14.81,
+    "throughput_fps": 109.65
+  },
+  "deployment_verdict": "Real-Time (>= 25 FPS)",
+  "edge_uav_candidate": true,
+  "caveat": "Screening threshold measured on host platform; not an onboard UAV hardware certification."
+}
