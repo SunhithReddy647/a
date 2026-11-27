@@ -11,6 +11,7 @@
 \usepackage{microtype}
 \usepackage{url}
 \usepackage{tabularx}
+\usepackage[caption=false,font=footnotesize]{subfig}
 \usepackage{balance}
 
 % Path to graphics files
@@ -266,31 +267,25 @@ Models were evaluated on 315 held-out test frames (15 images per class across 21
 \end{tabular*}
 \end{table*}
 
-ResNet50 and EfficientNet-B0 recorded identical overall top-1 accuracy at 98.41\% (310 correct classifications out of 315) and identical macro F1-scores of 98.40\%. VGG16 followed closely with 97.78\% accuracy (308 out of 315 correct). In probability calibration, ResNet50 yielded the lowest calibration error (ECE = 0.0087), indicating confidence scores closely aligned with empirical success rates. Fig.~\ref{fig:perf_comp} compares these accuracy profiles.
+ResNet50 and EfficientNet-B0 recorded identical overall top-1 accuracy at 98.41\% (310 correct classifications out of 315) and identical macro F1-scores of 98.40\%. VGG16 followed closely with 97.78\% accuracy (308 out of 315 correct). In probability calibration, ResNet50 yielded the lowest calibration error (ECE = 0.0087), indicating confidence scores closely aligned with empirical success rates. 
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\columnwidth]{fig_performance_comparison.png}
-\caption{Model Accuracy and Macro F1 Comparison.}
-\label{fig:perf_comp}
-\end{figure}
+Figure~\ref{fig:benchmark_quad} provides a comprehensive four-panel visual comparison across classification accuracy, execution speed, model parameter storage footprint, and training convergence time.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{fig_inference_speed.png}
-\caption{Inference Throughput (FPS) Comparison.}
-\label{fig:speed_comp}
-\end{figure}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\columnwidth]{fig_model_size.png}
-\caption{Model Checkpoint Storage Footprint (MB).}
-\label{fig:size_comp}
-\end{figure}
+\subfloat[Model Accuracy and Macro F1]{\includegraphics[width=0.245\textwidth]{fig_performance_comparison.png}\label{fig:perf_acc}}
+\hfill
+\subfloat[Inference Throughput (FPS)]{\includegraphics[width=0.245\textwidth]{fig_inference_speed.png}\label{fig:perf_fps}}
+\hfill
+\subfloat[Storage Footprint (MB)]{\includegraphics[width=0.245\textwidth]{fig_model_size.png}\label{fig:perf_size}}
+\hfill
+\subfloat[Training Convergence Duration (s)]{\includegraphics[width=0.245\textwidth]{fig_training_time.png}\label{fig:perf_time}}
+\caption{Cross-architectural benchmark comparison across classification accuracy, execution speed, model parameter storage footprint, and training convergence time on the UC Merced Land Use benchmark.}
+\label{fig:benchmark_quad}
+\end{figure*}
 
 \subsection{Per-Class Performance Breakdown}
-Per-class analysis reveals that 18 out of 21 land-use categories achieved perfect precision and recall (F1 = 1.0000) under both EfficientNet-B0 and ResNet50. Categories marked by distinct spatial boundaries---\textit{airplane}, \textit{beach}, \textit{chaparral}, \textit{forest}, \textit{harbor}, \textit{overpass}, \textit{river}, and \textit{runway}---saw zero misclassifications.
+Per-class analysis reveals that 18 out of 21 land-use categories achieved perfect precision and recall (F1 = 1.0000) under both EfficientNet-B0 and ResNet50. Categories marked by distinct spatial boundaries, including \textit{airplane}, \textit{beach}, \textit{chaparral}, \textit{forest}, \textit{harbor}, \textit{overpass}, \textit{river}, and \textit{runway}, saw zero misclassifications.
 
 Errors occurred almost entirely across visually contiguous residential environments:
 \begin{itemize}
@@ -298,20 +293,17 @@ Errors occurred almost entirely across visually contiguous residential environme
     \item \textit{mediumresidential}: Precision = 0.9286, Recall = 0.8667, F1 = 0.8966.
     \item \textit{baseballdiamond}: Precision = 0.9375, Recall = 1.0000, F1 = 0.9677, occasionally mistaken for \textit{golfcourse}.
 \end{itemize}
-These confusions reflect genuine roof density transitions and grass textures. Fig.~\ref{fig:effnet_cm} plots the normalized confusion matrix for EfficientNet-B0, and Fig.~\ref{fig:effnet_curve} displays its accuracy trajectory.
+These confusions reflect genuine roof density transitions and grass textures. Figure~\ref{fig:confusion_and_curve} displays the normalized confusion matrices for ResNet50 and EfficientNet-B0 alongside the training and validation accuracy trajectory over 20 epochs.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\linewidth]{fig_effnet_confusion_matrix.png}
-\caption{Normalized confusion matrix for EfficientNet-B0 on the 21-class held-out test split.}
-\label{fig:effnet_cm}
-\end{figure}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.92\linewidth]{fig_effnet_accuracy_curve.png}
-\caption{Training and validation accuracy trajectories for EfficientNet-B0 over 20 epochs.}
-\label{fig:effnet_curve}
+\subfloat[ResNet50 Confusion Matrix]{\includegraphics[width=0.485\columnwidth]{fig_resnet_confusion_matrix.png}\label{fig:cm_resnet}}
+\hfill
+\subfloat[EfficientNet-B0 Confusion Matrix]{\includegraphics[width=0.485\columnwidth]{fig_effnet_confusion_matrix.png}\label{fig:cm_effnet}}
+\\
+\subfloat[EfficientNet-B0 Training and Validation Accuracy Trajectory]{\includegraphics[width=0.98\columnwidth]{fig_effnet_accuracy_curve.png}\label{fig:curve_effnet}}
+\caption{Normalized 21-class confusion matrices for ResNet50 and EfficientNet-B0 on held-out test frames, along with the 20-epoch training and validation accuracy trajectory.}
+\label{fig:confusion_and_curve}
 \end{figure}
 
 \subsection{Edge Computational Profiling}
@@ -343,30 +335,36 @@ With standard drone video streams arriving at 30 frames per second, classifiers 
     \item \textbf{EfficientNet-B0} clocked 9.12 ms latency (109.65 FPS), maintaining a 3.65x buffer. Its 15.68 MB storage footprint represents an 82.6\% drop versus ResNet50 and 96.9\% versus VGG16.
 \end{itemize}
 
-EfficientNet-B0 strikes the most balanced operational compromise, matching ResNet50's peak accuracy while sharply lowering memory overhead. Fig.~\ref{fig:speed_comp} and Fig.~\ref{fig:size_comp} illustrate these runtime profiles.
+EfficientNet-B0 strikes the most balanced operational compromise, matching ResNet50's peak accuracy while sharply lowering memory overhead.
 
 \subsection{Grad-CAM Qualitative Verification}
-Grad-CAM heatmaps from the final convolutional layers verified that model classifications were driven by logical ground features (Fig.~\ref{fig:gradcam}):
+Grad-CAM heatmaps from the terminal convolutional layers verified that model classifications were driven by logical ground features. Figure~\ref{fig:gradcam_quad} illustrates multi-sample spatial localization across varied terrain categories:
 \begin{itemize}
-    \item For \textit{agricultural} frames, activations centered on furrow patterns and crop field lines.
-    \item For \textit{river} frames, attention followed water shorelines and channel edges.
-    \item For \textit{runway} frames, weights localized on asphalt centerlines and taxiways.
+    \item In \textit{agricultural} frames, activations centered on furrow patterns and crop field lines.
+    \item In \textit{residential} frames, convolutional weights mapped directly to building footprints and road grids.
+    \item In transportation frames, attention followed concrete centerlines and overpass spans.
 \end{itemize}
 These heatmaps confirm that predictions correspond to substantive topographical features rather than peripheral artifacts.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.78\linewidth]{fig_gradcam_sample.png}
-\caption{Grad-CAM visual attention localization confirming focus on relevant topographical structures.}
-\label{fig:gradcam}
-\end{figure}
+\subfloat[Agricultural Scene (99.9\% Confidence)]{\includegraphics[width=0.245\textwidth]{fig_gradcam_sample.png}\label{fig:cam_agri02}}
+\hfill
+\subfloat[Agricultural Furrow Patterns (100\%)]{\includegraphics[width=0.245\textwidth]{fig_gradcam_agri21.png}\label{fig:cam_agri21}}
+\hfill
+\subfloat[Medium vs. Dense Residential (91\%)]{\includegraphics[width=0.245\textwidth]{fig_gradcam_residential.png}\label{fig:cam_res}}
+\hfill
+\subfloat[Freeway vs. Overpass Boundary (91\%)]{\includegraphics[width=0.245\textwidth]{fig_gradcam_freeway.png}\label{fig:cam_free}}
+\caption{Grad-CAM convolutional spatial attention maps for EfficientNet-B0 on representative aerial test frames. High-intensity activation zones verify that network decisions align with legitimate physical boundaries and infrastructure rather than sensor artifacts.}
+\label{fig:gradcam_quad}
+\end{figure*}
 
 \FloatBarrier
 \section{Conclusion}
 \label{sec:conclusion}
 This study evaluated transfer-learned CNN backbones for airborne UAV scene classification under strict edge computing constraints. Using a leak-free 70/15/15 stratified partition of the UC Merced dataset, ResNet50, VGG16, and EfficientNet-B0 were compared across classification accuracy, spatial explainability, and edge execution efficiency.
 
-Both EfficientNet-B0 and ResNet50 achieved identical top-1 classification accuracies of 98.41\% (98.40\% macro F1-score), exceeding VGG16 (97.78\%). While ResNet50 posted the fastest inference throughput (143.3 FPS), EfficientNet-B0 reached 109.7 FPS with a compact 15.68 MB storage footprint---slashing weight requirements by 82.6\% compared to ResNet50 and 96.9\% compared to VGG16. Grad-CAM saliency heatmaps confirmed that decisions traced genuine ground infrastructure. Consequently, EfficientNet-B0 emerges as the most viable candidate for power- and payload-constrained drone missions.
+Both EfficientNet-B0 and ResNet50 achieved identical top-1 classification accuracies of 98.41\% (98.40\% macro F1-score), exceeding VGG16 (97.78\%). While ResNet50 posted the fastest inference throughput (143.3 FPS), EfficientNet-B0 reached 109.7 FPS with a compact 15.68 MB storage footprint (slashing weight requirements by 82.6\% compared to ResNet50 and 96.9\% compared to VGG16). Grad-CAM saliency heatmaps confirmed that decisions traced genuine ground infrastructure. Consequently, EfficientNet-B0 emerges as the most viable candidate for power- and payload-constrained drone missions.
 
 \section{Future Scope}
 \label{sec:future}

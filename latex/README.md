@@ -13,6 +13,7 @@ This directory contains the complete, publication-ready IEEE conference research
 - `main.tex`: Master LaTeX document (IEEEtran conference template).
 - `references.bib`: BibTeX database with 20 peer-reviewed, verified literature citations.
 - `IEEEtran.cls`: Official IEEE conference class file (v1.8b).
+- `compile.bat`: One-click Windows compilation script (runs pdflatex + bibtex and launches PDF).
 - `figures/`: High-resolution figures and benchmark plots referenced in `main.tex`:
   - `fig_performance_comparison.png`
   - `fig_inference_speed.png`
@@ -22,6 +23,9 @@ This directory contains the complete, publication-ready IEEE conference research
   - `fig_resnet_confusion_matrix.png`
   - `fig_effnet_accuracy_curve.png`
   - `fig_gradcam_sample.png`
+  - `fig_gradcam_agri21.png`
+  - `fig_gradcam_residential.png`
+  - `fig_gradcam_freeway.png`
 
 ---
 
