@@ -21,9 +21,8 @@ ENV/
 # Include the lightweight 15MB EfficientNet-B0 model so platform works out-of-the-box
 !models/uc_merced/EXP_20261107_234810/EfficientNet-B0/best_model.pth
 
-# Raw image datasets (several gigabytes of thousands of image files)
+# Raw image datasets
 NWPU-RESISC45/
-datasets/uc_merced/UCMerced_LandUse/
 datasets/nwpu_resisc45/
 
 # Keep dataset manifests (stratified split definitions, leakage hashes, class indexes)
