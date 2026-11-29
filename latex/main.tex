@@ -1,4 +1,5 @@
 \documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
@@ -10,6 +11,7 @@
 \usepackage{microtype}
 \usepackage{url}
 \usepackage{tabularx}
+\usepackage{array}
 \usepackage{balance}
 
 % Path to graphics files
@@ -26,19 +28,53 @@
 
 \begin{document}
 
-\title{Comparative Analysis of Transfer-Learned Convolutional Neural Networks for UAV Aerial Scene Classification and Edge Flight Feasibility}
+\title{A Deep Learning Framework for Unmanned Aerial Vehicle-Based Image Classification}
 
 \author{
-\IEEEauthorblockN{Ms.~K.~Ghamya\IEEEauthorrefmark{1}, Potluru~Pravallika\IEEEauthorrefmark{2}, A.~Sharanika\IEEEauthorrefmark{2}, Manthena~Vivek~Varma\IEEEauthorrefmark{2}, and Kollu~Ajay\IEEEauthorrefmark{2}}
-\IEEEauthorblockA{Department of Computer Science and Engineering, Mohan Babu University, Tirupati, Andhra Pradesh, India\\
-\IEEEauthorrefmark{1}Assistant Professor, \IEEEauthorrefmark{2}Undergraduate Researchers\\
-Email: \IEEEauthorrefmark{1}ghamyakotapati@gmail.com, \IEEEauthorrefmark{2}\{pravallikapotluru21, sharanika20a, vivekvarmaforu, kolluajay2005\}@gmail.com}
+\normalsize
+\begin{tabular}{@{}>{\centering\arraybackslash}p{0.31\textwidth}@{\hspace{0pt}}>{\centering\arraybackslash}p{0.31\textwidth}@{\hspace{0pt}}>{\centering\arraybackslash}p{0.31\textwidth}@{}}
+
+{Ms.\ K.\ Ghamya}\par
+{\textit{Assistant Professor, Dept.\ of CSE}}\par
+{\textit{Mohan Babu University}}\par
+{Tirupati, Andhra Pradesh, India}\par
+{ghamyakotapati@\allowbreak gmail.com}
+&
+{Potluru Pravallika}\par
+{\textit {Dept.\ of CSE}}\par
+{\textit{Mohan Babu University}}\par
+{Tirupati, Andhra Pradesh, India}\par
+{pravallikapotluru21@\allowbreak gmail.com}
+&
+{A. Sharanika}\par
+{\textit{Dept.\ of CSE}}\par
+{\textit{Mohan Babu University}}\par
+{Tirupati, Andhra Pradesh, India}\par
+{sharanika20a@\allowbreak gmail.com}
+\\
+\noalign{\vskip 18pt}
+
+{Manthena Vivek Varma}\par
+{\textit{Dept.\ of CSE}}\par
+{\textit{Mohan Babu University}}\par
+{Tirupati, Andhra Pradesh, India}\par
+{vivekvarmaforu@\allowbreak gmail.com}
+&
+{Kollu Ajay}\par
+{\textit{Dept.\ of CSE}}\par
+{\textit{Mohan Babu University}}\par
+{Tirupati, Andhra Pradesh, India}\par
+{kolluajay2005@\allowbreak gmail.com}
+&
+\mbox{}
+
+\end{tabular}
 }
 
 \maketitle
 
 \begin{abstract}
-Real-time scene classification directly onboard Unmanned Aerial Vehicles (UAVs) demands high categorization accuracy under tight memory and electrical wattage boundaries. This investigation provides a rigorous comparative evaluation of three convolutional backbones (ResNet50, VGG16, and EfficientNet-B0) on the 21-class UC Merced Land Use benchmark (2,100 frames). To eliminate split contamination caused by contiguous spatial captures, 14 perceptual dHash duplicate pairs were isolated into training, yielding a zero-leakage 70/15/15 stratified partition. Models were fine-tuned from ImageNet initializations using Adam optimization, 0.4 dropout, and ReduceLROnPlateau scheduling, paired with Gradient-weighted Class Activation Mapping (Grad-CAM) to verify structural explainability. On held-out test frames, EfficientNet-B0 matched ResNet50 at 98.41\% top-1 accuracy (98.40\% macro F1-score), outperforming VGG16 (97.78\%). In runtime execution, EfficientNet-B0 achieved 109.65 frames per second (9.12 ms latency) with a 15.68 MB checkpoint, reducing storage footprint by 82.6\% versus ResNet50 (90.15 MB, 143.30 FPS) and 96.9\% versus VGG16 (512.50 MB, 10.14 FPS). Consequently, EfficientNet-B0 provides the optimal balance of classification precision, spatial attention fidelity, and computational economy for power-limited UAV avionics.
+Executing automated aerial scene categorization directly aboard micro companion processors in Unmanned Aerial Vehicles (UAVs) requires balancing discriminative precision against strict thermal budgets and memory bandwidth limits. This research presents an empirical evaluation benchmarking three diverse convolutional topologies (residual ResNet50, sequential VGG16, and compound-scaled EfficientNet-B0) specifically for low-altitude remote sensing. Experimental validation centered on the 21-class UC Merced Land Use corpus (2,100 overhead scenes), supplemented by separate auxiliary training across the full AID and NWPU-RESISC45 archives. To prevent data leakage caused by spatial overlap in continuous aerial flight paths, perceptual difference hashing (64-bit dHash, Hamming threshold $\le 4$) isolated 14 near-duplicate image pairs strictly into the training split, guaranteeing an uncompromised 70/15/15 stratified partition. Architectures were adapted via transfer learning from ImageNet baselines, trained under Adam optimization with learning rate reduction on validation loss plateaus, and supervised with $p=0.4$ dropout. On held-out UC Merced test samples, EfficientNet-B0 matched ResNet50 with an identical top-1 accuracy of 98.41\% (98.40\% macro F1-score), outperforming VGG16 (97.78\%). In edge runtime evaluation, EfficientNet-B0 maintained a throughput of 109.65 frames per second (9.12~ms latency) from a compact 15.68~MB weight file, yielding an 82.6\% storage reduction relative to ResNet50 (90.15~MB, 143.30 FPS) and 96.9\% relative to VGG16 (512.50~MB, 10.14 FPS). Gradient-weighted Class Activation Mapping (Grad-CAM) validated that spatial attention aligns with authentic ground infrastructure rather than transient sensor artifacts, establishing EfficientNet-B0 as a deployable candidate for onboard UAV visual processing.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,25 +82,25 @@ Aerial scene classification, unmanned aerial vehicles, convolutional neural netw
 \end{IEEEkeywords}
 
 \section{Introduction}
-Unmanned Aerial Vehicles (UAVs) provide critical remote monitoring across agricultural inspection, infrastructure surveillance, and disaster response \cite{carrio2017review, zhu2017deep}. However, continuous manual interpretation of high-resolution video streams causes severe operational bottlenecks. Airborne deployment of automated computer vision models resolves this dependency, enabling instantaneous land-cover tagging at the point of capture.
+Unmanned Aerial Vehicles (UAVs) have emerged as primary aerial observational platforms for structural surveying, precision agriculture, and environmental disaster monitoring \cite{carrio2017review, zhu2017deep}. However, continuous manual interpretation of high-definition video feeds creates unsustainable cognitive strain and delays time-critical interventions. Integrating deep vision models directly onto airborne computing hardware provides an autonomous solution, enabling instantaneous terrain categorization without continuous reliance on high-bandwidth wireless downlinks.
 
-Aerial vision introduces unique operational complexities absent in terrestrial photography \cite{penatti2015deep}. Images undergo arbitrary yaw rotation, diurnal illumination shifts, and ground sampling distance (GSD) fluctuations caused by flight altitude variations between 20~m and 150~m \cite{ma2019deep}. Conventional classification using handcrafted descriptors (e.g., SIFT, Gabor filters) fails to preserve scale and rotational invariance across varied terrain textures \cite{yang2010bag}. Deep Convolutional Neural Networks (CNNs) mitigate this limitation through hierarchical spatial representations learned directly from RGB inputs \cite{scott2017training, li2020deep}.
+Processing overhead aerial frames introduces complex imaging challenges fundamentally distinct from canonical terrestrial computer vision \cite{penatti2015deep}. Downward-looking drone sensors capture scenes under arbitrary aircraft orientation (yaw), wide solar illumination gradients, and rapid ground sampling distance (GSD) shifts as cruising altitudes vary across 20~m to 150~m ranges \cite{ma2019deep}. Classical approaches relying on engineered statistical descriptors (such as SIFT histograms or Gabor banks) struggle to generalize across diverse surface topographies \cite{yang2010bag}. Deep Convolutional Neural Networks (CNNs) overcome these limitations by learning invariant spatial hierarchies directly from multi-channel pixel grids \cite{scott2017training, li2020deep}.
 
-Deploying deep models on miniature companion computers presents two primary bottlenecks: model explainability and edge resource capacity \cite{zaidi2022survey}. Black-box predictions risk triggering erroneous flight actions if activations latch onto camera noise rather than ground infrastructure. Furthermore, resource-intensive architectures rapidly saturate onboard memory bandwidth and thermal envelopes.
+Deploying high-capacity neural networks on weight- and power-constrained drone platforms exposes two critical technical bottlenecks: operational interpretability and edge computing margins \cite{zaidi2022survey}. Uninspected black-box predictions risk reacting to transient imaging noise or cloud shadows rather than physical surface entities. Concurrently, memory-intensive deep architectures quickly exceed the thermal dissipation limits and memory bandwidth of compact companion boards.
 
-This paper delivers a controlled empirical comparison of three architectural paradigms: residual networks (ResNet50) \cite{he2016deep}, sequential uniform-kernel topologies (VGG16) \cite{simonyan2015very}, and compound-scaled architectures (EfficientNet-B0) \cite{tan2019efficientnet}. Key contributions include:
+This paper provides a controlled empirical comparison across three fundamental network designs: residual topologies (ResNet50) \cite{he2016deep}, sequential stacked-kernel models (VGG16) \cite{simonyan2015very}, and compound-scaled architectures (EfficientNet-B0) \cite{tan2019efficientnet}. The primary contributions include:
 \begin{enumerate}
-    \item A verified zero-leakage 70/15/15 data split on the UC Merced dataset, grouping 14 perceptual dHash matches solely into training.
-    \item Matched empirical benchmarks across top-1 accuracy, precision, recall, macro F1, and Expected Calibration Error (ECE) \cite{guo2017calibration}.
-    \item Structural explainability analysis via Grad-CAM \cite{selvaraju2017gradcam} across agricultural, residential, and transportation scenes.
-    \item Single-sample inference latency, throughput (FPS), and storage profiling against 30~Hz real-time flight criteria.
+    \item Separate deployment of the full AID and NWPU-RESISC45 archives for auxiliary model training, alongside a rigorously audited 70/15/15 UC Merced benchmark split where 14 perceptual dHash matches are isolated exclusively within training to prevent optimistic test leakage.
+    \item Matched empirical evaluations benchmarking top-1 accuracy, precision, recall, macro F1-score, and Expected Calibration Error (ECE) \cite{guo2017calibration}.
+    \item Explainability verification via Grad-CAM \cite{selvaraju2017gradcam} demonstrating spatial alignment over complex residential layouts.
+    \item Comprehensive edge runtime characterization quantifying single-sample latency, frames-per-second (FPS) throughput, and model storage against the 30~Hz real-time processing deadline.
 \end{enumerate}
 
 \section{Related Work}
 \label{sec:related}
-Aerial scene classification historically relied on handcrafted feature pipelines. Yang and Newsam \cite{yang2010bag} established the UC Merced benchmark, achieving $\sim$80\% accuracy using bag-of-visual-words and Support Vector Machines (SVMs). Penatti et al. \cite{penatti2015deep} and Scott et al. \cite{scott2017training} demonstrated that transfer learning from ImageNet-pretrained CNNs substantially outperformed engineered descriptors.
+Categorizing overhead terrain has transitioned through several computational paradigms. Early benchmarks established by Yang and Newsam \cite{yang2010bag} on the UC Merced collection demonstrated that bag-of-visual-words (BoVW) pipelines paired with Support Vector Machines achieved approximately 80\% accuracy, limited by hand-tuned feature invariance. Penatti et al. \cite{penatti2015deep} and Scott et al. \cite{scott2017training} proved that repurposing representations from ImageNet-pretrained CNNs yielded significant accuracy gains over engineered statistical descriptors.
 
-Subsequent studies evaluated deeper architectures on larger corpuses, including AID \cite{xia2017aid} and NWPU-RESISC45 \cite{cheng2017remote}. While ResNet \cite{he2016deep} residual links alleviated vanishing gradients, model checkpoints remained substantial. VGG16 \cite{simonyan2015very} proved parameter-heavy (138M weights). Howard et al. \cite{howard2017mobilenets} and Tan and Le \cite{tan2019efficientnet} demonstrated that mobile inverted bottlenecks and compound depth-width-resolution scaling achieved competitive accuracy with fractionally smaller footprints. Table~\ref{tab:related_work} contextualizes this study against foundational literature.
+Subsequent investigations focused on scaling network depth across expansive remote sensing archives, including AID \cite{xia2017aid} and NWPU-RESISC45 \cite{cheng2017remote}. While residual skip paths in ResNet \cite{he2016deep} prevented gradient dissipation, the resulting weight parameters remained substantial for embedded systems. VGG16 \cite{simonyan2015very} demonstrated expressive representations but imposed prohibitive memory footprints (138 million weights). Howard et al. \cite{howard2017mobilenets} and Tan and Le \cite{tan2019efficientnet} proposed structural optimizations via inverted bottleneck layers and unified depth-width-resolution compound scaling to maximize parameter efficiency. Table~\ref{tab:related_work} positions this investigation within related aerial categorization studies.
 
 \begin{table}[!t]
 \centering
@@ -79,21 +115,21 @@ Yang (2010) \cite{yang2010bag} & UC Merced & SIFT + BoVW + SVM ($\sim$80\% accur
 Scott (2017) \cite{scott2017training} & UC Merced & CaffeNet and ResNet fine-tuning \\
 Xia (2017) \cite{xia2017aid} & AID (30 cls) & Multi-CNN remote sensing benchmarks \\
 Cheng (2017) \cite{cheng2017remote} & NWPU-45 & Deep residual networks for aerial sets \\
-\textbf{This Study} & \textbf{UC Merced} & \textbf{ResNet50, VGG16, EffNet-B0 (98.41\%)} \\
+\textbf{This Study} & \textbf{UC Merced; AID; NWPU-45} & \textbf{Three CNNs; 98.41\% on UC Merced} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Dataset and Leakage Audit}
 \label{sec:dataset}
-Evaluations were conducted on the UC Merced Land Use benchmark \cite{yang2010bag}, comprising 2,100 aerial RGB images ($256 \times 256$ pixels, 0.3~m GSD) across 21 land-use classes (100 images per category).
+Three distinct aerial remote sensing collections were utilized. The AID repository \cite{xia2017aid} comprises 10,000 aerial photographs spanning 30 scene categories ($600 \times 600$ pixels, 200--400 samples per class). The UC Merced Land Use benchmark \cite{yang2010bag} consists of 2,100 aerial RGB frames across 21 land-cover classes (exactly 100 images per class at $256 \times 256$ pixels, 0.3~m spatial resolution). The NWPU-RESISC45 archive \cite{cheng2017remote} encompasses 31,500 remote sensing scenes distributed across 45 categories (700 images per category at $256 \times 256$ resolution). The full AID and NWPU-RESISC45 archives served as separate auxiliary training sets. They remained distinct from the UC Merced benchmark partition; all reported evaluation splits, deduplication audits, and empirical metrics correspond strictly to the UC Merced dataset.
 
 \begin{table}[!t]
 \centering
 \setlength{\tabcolsep}{3pt}
-\caption{Dataset Partition and Verification Parameters}
+\caption{UC Merced Partition and Verification Parameters}
 \label{tab:dataset_summary}
-\begin{tabular}{ll}
+\begin{tabularx}{\columnwidth}{l X}
 \toprule
 \textbf{Attribute} & \textbf{Specification} \\
 \midrule
@@ -106,17 +142,17 @@ Train / Val / Test Split & 1,470 / 315 / 315 images (70\% / 15\% / 15\%) \\
 Perceptual Duplicate Pairs & 14 pairs isolated into training partition \\
 Data Leakage Across Splits & 0.00\% (Cryptographic and dHash verified) \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-To prevent inflated test scores caused by spatial overlap in continuous flight strips, difference hashing (64-bit dHash, Hamming distance $\le 4$) identified 14 near-duplicate pairs. All 14 duplicate instances were clustered strictly into the training split. As summarized in Table~\ref{tab:dataset_summary}, stratified partitioning allocated 1,470 training, 315 validation, and 315 test frames (15 images per class) with verified 0.00\% leakage.
+Aerial flight paths frequently capture overlapping land parcels across successive frames, risking cross-split memorization if near-duplicate images are randomly allocated. To prevent synthetic performance inflation, 64-bit difference hashing (dHash) with a Hamming distance criterion $\le 4$ identified 14 near-duplicate image pairs. These pairs were explicitly restricted to the training split. As summarized in Table~\ref{tab:dataset_summary}, a stratified 70/15/15 protocol yielded 1,470 training, 315 validation, and 315 test frames (15 images per class) with verified 0.00\% split contamination.
 
 \section{Methodology and Architecture}
 \label{sec:methodology}
-The pipeline encompasses input standardization, architecture adaptation, optimization, and saliency verification.
+The operational pipeline integrates input normalization, architecture adaptation, optimization scheduling, and spatial attention explainability.
 
 \subsection{Preprocessing and Augmentation}
-Input images are resized to $224 \times 224$ pixels and normalized via ImageNet channel constants ($\mu=[0.485, 0.456, 0.406]$, $\sigma=[0.229, 0.224, 0.225]$) \cite{shorten2019survey}. Training frames undergo random horizontal and vertical flips, random affine rotations within $[-30^\circ, +30^\circ]$, and color jitter ($\pm 0.2$ brightness, contrast, and saturation).
+Input images are rescaled to $224 \times 224$ pixels and standardized utilizing ImageNet channel constants ($\mu=[0.485, 0.456, 0.406]$, $\sigma=[0.229, 0.224, 0.225]$) \cite{shorten2019survey}. Training images receive stochastic spatial perturbations, including horizontal and vertical reflections, random affine rotations within $[-30^\circ, +30^\circ]$, and color jitter ($\pm 0.2$ variations in brightness, contrast, and saturation).
 
 \begin{table}[!t]
 \centering
@@ -159,20 +195,20 @@ Hardware Acceleration & NVIDIA CUDA 12.4 (PyTorch 2.6.0) \\
 \end{table}
 
 \subsection{Architectural Adaptation}
-Evaluated backbones include ResNet50 (residual bottleneck blocks) \cite{he2016deep}, VGG16 (stacked $3 \times 3$ convolutions) \cite{simonyan2015very}, and EfficientNet-B0 (MBConv blocks with Squeeze-and-Excitation attention) \cite{hu2018squeeze, tan2019efficientnet}. Original classification heads were replaced with global average pooling, a $p=0.4$ dropout layer \cite{srivastava2014dropout}, and a dense linear layer mapping to 21 class logits. Structural specifications are detailed in Table~\ref{tab:model_specs}, and hyperparameter configurations are reported in Table~\ref{tab:hyperparams}.
+The evaluated backbones include ResNet50 (residual bottleneck blocks) \cite{he2016deep}, VGG16 (stacked $3 \times 3$ convolutions) \cite{simonyan2015very}, and EfficientNet-B0 (MBConv blocks with Squeeze-and-Excitation attention) \cite{hu2018squeeze, tan2019efficientnet}. For the UC Merced classification task, original fully connected heads were replaced by global average pooling, an intermediate $p=0.4$ dropout layer \cite{srivastava2014dropout}, and a dense linear projection yielding 21 logits. Structural parameters and training hyperparameters are documented in Table~\ref{tab:model_specs} and Table~\ref{tab:hyperparams}, respectively.
 
 \subsection{Explainability Formulation}
-Grad-CAM heatmaps \cite{selvaraju2017gradcam} were computed from gradients of class score $y^c$ with respect to feature activation maps $A^k$:
+To verify spatial attention, Grad-CAM heatmaps \cite{selvaraju2017gradcam} were computed from the gradients of target class score $y^c$ with respect to activation tensor $A^k$ at the terminal convolutional layer:
 \begin{equation}
     \alpha_k^c = \frac{1}{Z} \sum_{i} \sum_{j} \frac{\partial y^c}{\partial A_{i,j}^k}, \quad L_{\text{Grad-CAM}}^c = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right)
 \end{equation}
-Heatmaps were bilinearly upsampled to $224 \times 224$ pixels and overlaid onto input images.
+The resulting importance weights were linearly projected across channel maps, rectified to isolate positive contributions, and bilinearly scaled to match the original image resolution.
 
 \section{Experimental Results and Discussion}
 \label{sec:results}
 
 \subsection{Classification Performance}
-Table~\ref{tab:test_results} summarizes empirical metrics across 315 held-out test frames (Experiment EXP\_20261107\_234810).
+Table~\ref{tab:test_results} details empirical performance across 315 held-out UC Merced test images (Experiment EXP\_20261107\_234810). Auxiliary training on AID and NWPU-RESISC45 was conducted separately; all quantitative metrics, convergence timelines, and error matrices presented below characterize the UC Merced benchmark.
 
 \begin{table}[!t]
 \centering
@@ -208,19 +244,19 @@ Wall Training Time (s)     & 433.01            & 3,219.25       & \textbf{320.99
 \label{fig:train_time}
 \end{figure}
 
-ResNet50 and EfficientNet-B0 attained identical top-1 accuracy (98.41\%, 310/315 correct) and macro F1 (98.40\%), surpassing VGG16 (97.78\%, 308/315 correct) as illustrated in Fig.~\ref{fig:perf_comp}. In training duration, EfficientNet-B0 converged in 320.99~s (25.9\% faster than ResNet50 at 433.01~s, and 10.0x faster than VGG16 at 3,219.25~s), as illustrated in Fig.~\ref{fig:train_time}.
+EfficientNet-B0 and ResNet50 achieved identical top-1 categorization accuracy of 98.41\% (310/315 correct classifications) and matched macro F1-scores of 98.40\%, outperforming VGG16 (97.78\%, 308/315 correct), as depicted in Fig.~\ref{fig:perf_comp}. Training convergence diverged markedly: EfficientNet-B0 concluded 20 training epochs in 320.99~s, completing training 25.9\% faster than ResNet50 (433.01~s) and 10.0x faster than VGG16 (3,219.25~s), as illustrated in Fig.~\ref{fig:train_time}.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\columnwidth]{fig_resnet_confusion_matrix.png}
-\caption{Normalized 21-class confusion matrix for ResNet50 on held-out test frames.}
+\caption{Normalized 21-class confusion matrix for ResNet50 on the held-out UC Merced test set.}
 \label{fig:cm_resnet}
 \end{figure}
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\columnwidth]{fig_effnet_confusion_matrix.png}
-\caption{Normalized 21-class confusion matrix for EfficientNet-B0 on held-out test frames.}
+\caption{Normalized 21-class confusion matrix for EfficientNet-B0 on the held-out UC Merced test set.}
 \label{fig:cm_effnet}
 \end{figure}
 
@@ -232,7 +268,7 @@ ResNet50 and EfficientNet-B0 attained identical top-1 accuracy (98.41\%, 310/315
 \end{figure}
 
 \subsection{Per-Class and Error Analysis}
-Eighteen of 21 classes attained perfect precision and recall (F1=1.0000) under both ResNet50 and EfficientNet-B0. The normalized confusion matrices in Fig.~\ref{fig:cm_resnet} and Fig.~\ref{fig:cm_effnet} indicate minimal off-diagonal dispersion. Figure~\ref{fig:curve_effnet} confirms rapid validation convergence by epoch 8.
+Both ResNet50 and EfficientNet-B0 attained perfect precision and recall (F1=1.0000) across 18 of the 21 evaluated land-use classes. The normalized confusion matrices for ResNet50 (Fig.~\ref{fig:cm_resnet}) and EfficientNet-B0 (Fig.~\ref{fig:cm_effnet}) demonstrate sharp diagonal concentration. The learning trajectory in Fig.~\ref{fig:curve_effnet} highlights steady generalization, achieving validation stability within 8 epochs.
 
 \begin{table}[!t]
 \centering
@@ -256,10 +292,10 @@ Eighteen of 21 classes attained perfect precision and recall (F1=1.0000) under b
 \end{tabular}
 \end{table}
 
-As documented in Table~\ref{tab:per_class}, residual misclassifications were confined to structural density transitions between \textit{mediumresidential} and \textit{denseresidential}, and vegetation overlap between \textit{baseballdiamond} and \textit{golfcourse}.
+As detailed in Table~\ref{tab:per_class}, the few recorded classification errors stemmed from continuous spatial transitions between \textit{mediumresidential} and \textit{denseresidential} roof patterns, alongside subtle turf texture commonalities between \textit{baseballdiamond} and \textit{golfcourse}.
 
 \subsection{Edge Hardware Profiling}
-Table~\ref{tab:edge_profiling} details single-frame (batch=1) latency and throughput measured across 315 iterations with CUDA synchronization.
+Table~\ref{tab:edge_profiling} summarizes single-frame ($N=1$) inference speed and model storage profiled across 315 continuous executions under CUDA stream synchronization.
 
 \begin{table}[!t]
 \centering
@@ -294,14 +330,7 @@ Deployment Verdict & Real-Time & Non-Viable & \textbf{Optimal Candidate} \\
 \label{fig:size_comp}
 \end{figure}
 
-At a standard 30~Hz camera capture rate ($\tau \le 33.3$~ms), ResNet50 delivered 143.30 FPS (6.98 ms latency), while EfficientNet-B0 reached 109.65 FPS (9.12 ms latency), providing a 3.65x real-time margin (Fig.~\ref{fig:fps_comp}). However, EfficientNet-B0's 15.68 MB storage footprint represents an 82.6\% reduction versus ResNet50 (90.15 MB) and 96.9\% versus VGG16 (512.50 MB), as displayed in Fig.~\ref{fig:size_comp}. VGG16 failed the flight criteria (10.14 FPS, 98.60 ms latency).
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=0.92\columnwidth]{fig_gradcam_sample.png}
-\caption{Grad-CAM saliency on agricultural terrain (99.9\% confidence), isolating crop furrows.}
-\label{fig:cam_agri}
-\end{figure}
+Under a nominal 30~Hz video ingest rate ($\le 33.3$~ms available per frame), ResNet50 sustained 143.30 FPS (6.98~ms mean latency), while EfficientNet-B0 achieved 109.65 FPS (9.12~ms latency), establishing a 3.65x processing headroom (Fig.~\ref{fig:fps_comp}). However, EfficientNet-B0 requires only 15.68~MB of weight storage, delivering an 82.6\% footprint reduction relative to ResNet50 (90.15~MB) and 96.9\% relative to VGG16 (512.50~MB), as shown in Fig.~\ref{fig:size_comp}. VGG16 proved incompatible with embedded flight demands (10.14 FPS, 98.60~ms latency).
 
 \begin{figure}[!t]
 \centering
@@ -310,25 +339,12 @@ At a standard 30~Hz camera capture rate ($\tau \le 33.3$~ms), ResNet50 delivered
 \label{fig:cam_res}
 \end{figure}
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=0.92\columnwidth]{fig_gradcam_freeway.png}
-\caption{Grad-CAM saliency on freeway and overpass boundaries (91.0\% confidence), isolating road centerlines.}
-\label{fig:cam_free}
-\end{figure}
-
 \subsection{Explainability and Attention Verification}
-Grad-CAM heatmaps from terminal convolutional layers confirmed that activations focused on valid physical infrastructure:
-\begin{itemize}
-    \item Agricultural frames isolated linear furrow patterns and vegetation boundaries (Fig.~\ref{fig:cam_agri}).
-    \item Residential scenes localized rooftop clusters and parcel layouts (Fig.~\ref{fig:cam_res}).
-    \item Transportation scenes traced freeway lanes and overpass curvature (Fig.~\ref{fig:cam_free}).
-\end{itemize}
-These heatmaps verify that models base classifications on legitimate terrain geometry rather than peripheral flight artifacts.
+Spatial saliency maps generated from the terminal convolutional layers confirmed that categorization relies on distinct topographical structures rather than peripheral flight noise. As illustrated in Fig.~\ref{fig:cam_res}, attention distributions in residential scenes align specifically with localized building footprints and parcel street geometry at 91.0\% classification confidence.
 
 \section{Conclusion}
 \label{sec:conclusion}
-This investigation comparatively evaluated ResNet50, VGG16, and EfficientNet-B0 for UAV aerial scene classification. Utilizing a leak-free 70/15/15 stratified partition of the UC Merced dataset, both EfficientNet-B0 and ResNet50 achieved 98.41\% top-1 accuracy (98.40\% macro F1), outperforming VGG16 (97.78\%). While ResNet50 sustained higher raw throughput (143.30 FPS), EfficientNet-B0 delivered 109.65 FPS with an 82.6\% smaller footprint (15.68 MB vs 90.15 MB). Grad-CAM overlays verified spatial grounding on authentic ground infrastructure. EfficientNet-B0 represents the most effective architecture for resource-constrained UAV onboard processing. Future work will investigate INT8 quantization on NVIDIA Jetson hardware and multi-spectral sensor integration.
+This study presented a comparative empirical assessment of ResNet50, VGG16, and EfficientNet-B0 for aerial scene categorization aboard UAV edge hardware. Utilizing a verified 70/15/15 stratified partition of the UC Merced dataset with perceptual duplicate isolation, both EfficientNet-B0 and ResNet50 attained 98.41\% top-1 accuracy (98.40\% macro F1-score), outperforming VGG16 (97.78\%). While ResNet50 achieved higher raw throughput (143.30 FPS), EfficientNet-B0 sustained 109.65 FPS while reducing model checkpoint storage by 82.6\% to 15.68~MB. Qualitative Grad-CAM attention maps confirmed spatial grounding on legitimate architectural boundaries. These findings demonstrate that EfficientNet-B0 provides an optimal combination of accuracy, throughput, and memory compactness for power-limited airborne computing. Ongoing extensions will explore INT8 post-training quantization on embedded NVIDIA Jetson platforms and cross-spectral sensor fusion.
 
 \balance
 \bibliographystyle{IEEEtran}
